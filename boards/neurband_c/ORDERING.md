@@ -15,7 +15,6 @@ below is what that order has to be; the evidence is in
 | Antenna match | L2 = 5.1 nH series, C23 = 0.5 pF shunt (pre-tuned for the wrist, docs/science/antenna_sim.md); C22 is DNP |
 
 **Status (2026-11-02): in the cart.** 5 boards, 2 assembled (standard tier), OSP, green, JLC04101H-3313, no file or placement confirmation; files in `mfg/order_20261102/`. The review and its fixes are in docs/review/owner_layout_review_20261101.md.
-The routed and reviewed layout is kept in `boards/neurband_c_old/` (not ordered).
 
 The electrode flex is its own Buy it order ([../neurband_c_flex/ORDERING.md](../neurband_c_flex/ORDERING.md)).
 Printed parts are printed at home from `mech/rev_c2/` (each has its own `.fab.json`).

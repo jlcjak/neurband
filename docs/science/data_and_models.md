@@ -153,7 +153,7 @@ Domain differences [J unless marked]:
 |---|---|---|---|
 | Channels / pitch | 16, 10.6–15 mm | 8, ~18–22 mm | subsample 16 → 8 (above) |
 | Electrodes | 6.5 mm gold, spring-loaded pogo pins [F] | 6.5 mm gold flat pads on flex, strap pressure | same geometry. Our contact pressure is less even → more motion artefact and lift-off. Augment with noise bursts |
-| AFE | AC-coupled 20–850 Hz, gain 190, 12-bit, 2.46 µVrms, 10 TΩ ∥ 10 pF [F] | DC-coupled, gain 6, 24-bit ΣΔ (sinc), ~1–1.5 µVrms shorted (datasheet), 4.7 kΩ series | apply a 40 Hz HP in software like Meta's releases. Bandwidth: at 2 kSPS the ADS1298's −3 dB point is ~524 Hz, at 4 kSPS ~1 kHz (docs/DESIGN.md). **Record at 4 kSPS and decimate to 2 kHz** if BLE can carry it; otherwise everything above ~500 Hz differs from Meta's |
+| AFE | AC-coupled 20–850 Hz, gain 190, 12-bit, 2.46 µVrms, 10 TΩ ∥ 10 pF [F] | DC-coupled, gain 6, 24-bit ΣΔ (sinc), ~1–1.5 µVrms shorted (datasheet), 4.7 kΩ series | apply a 40 Hz HP in software like Meta's releases. Bandwidth: at 2 kSPS the ADS1298's −3 dB point is ~524 Hz, at 4 kSPS ~1 kHz. **Record at 4 kSPS and decimate to 2 kHz** if BLE can carry it; otherwise everything above ~500 Hz differs from Meta's |
 | Units | noise-floor units ≈ 2.46 µV | volts | divide our volts by 2.46e-6 (`meta_data.NOISE_UNIT`), then check that our rest noise reads ~1–2 units |
 | Sampling | 2000 Hz | 2000/4000 Hz | decimate 4 k → 2 k (`filters.decimate`) |
 | People | 100–193 per dataset | 1 (you) | per-user fine-tuning is needed anyway |

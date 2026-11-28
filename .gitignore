@@ -55,3 +55,17 @@ render/scenes/
 .archive/backups/
 **/.history/
 **/_restore_backup_*/
+# other board revisions and their docs: kept locally, not published (only neurband_c and neurband_c_flex are)
+boards/neurband_c_old/
+boards/neurband_c_new_astra6_2/
+.archive/neurband_main_revA/
+.archive/neurband_main_revB/
+.archive/neurband_electrodes_revB/
+.archive/mech_revAB/
+.archive/docs_mech/mechanical.md
+docs/DESIGN.md
+docs/firmware.md
+firmware/
+docs/layout/main_board_layout.md
+docs/layout/electrode_flex_layout.md
+docs/review/sol_schematic_review.md

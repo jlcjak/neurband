@@ -1,6 +1,6 @@
 # neurband
 
-**An open, minimal sEMG wristband, like the Meta Neural Band.** Eight bipolar surface-EMG channels around the
+**An open, minimal sEMG wristband.** Eight bipolar surface-EMG channels around the
 wrist, a 24-bit biopotential front end, Bluetooth LE, and a module the size of a small watch face — designed
 from first principles to record data good enough to train gesture models, and cheap enough to just build.
 
@@ -82,9 +82,6 @@ and how it is rendered are in [docs/renders.md](docs/renders.md).
         LiPo ─ XC6206 3.3 V ─ RC filter ─ AVDD          magnetic charge connector ─ TP4054
 ```
 
-Like Meta's research band (*A generic non-invasive neuromotor interface for
-human-computer interaction*, Nature 2025), it has what matters: bipolar gold contacts 20 mm apart along the forearm, µV-level noise,
-2 kHz data. It drops what only costs money: per-pod amplifiers, 16 channels, custom electrodes.
 The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/README.md).
 
 ## The science, checked before building
@@ -124,7 +121,7 @@ typing, fluent handwriting.
 | `sim/` | ngspice AFE simulations and the forearm EMG forward model |
 | `render/` | Blender pipeline for the images (`python3 render/make_renders.py`) |
 | `docs/` | design notes, reviews, science, layout and mechanical docs |
-| `.archive/` | older work (a dot-folder, so Backplane's project list skips it): rev A (16 ch, ESP32, 54 × 34 mm) and rev B boards, rev A/B mechanics, the rev C1 housing and its build guide, the rev C layout scripts |
+| `.archive/` | older rev C work (a dot-folder, so Backplane's project list skips it): the rev C1 housing and its build guide, the rev C layout scripts |
 | `tools/` | the small Python KiCad schematic generator used for every schematic |
 
 ## Status and next steps
