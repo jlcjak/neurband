@@ -744,12 +744,12 @@ def jig_scene_r2(NB, GF):
 
 def freecad_strap_pieces(step, dst):
     """(run under FreeCAD GUI offscreen) the webbing as five separate solids, rebuilt with
-    mech/rev_c/fit.py for the 160 mm wrist exactly as assembly.py builds band_assembly.step (the STEP
+    .archive/mech_rev_c1/fit.py for the 160 mm wrist exactly as assembly.py builds band_assembly.step (the STEP
     stores them fused): the loop between the slides, and at each slide the locking path (lock: under the
     friction bar, up through the slot, over the bar) and the tail (round the bar's end and back under it).
     _a is the -X slide, _b the +X one (before nb_blender.mirror_ring)."""
     import FreeCAD, ImportGui
-    sys.path.insert(0, os.path.join(ROOT, 'mech', 'rev_c'))
+    sys.path.insert(0, os.path.join(ROOT, '.archive', 'mech_rev_c1'))
     sys.neurband_lib = True
     sys.neurband_fit_lib = True
     import fit as F
@@ -773,12 +773,12 @@ def export():
     sys.path.insert(0, HERE)
     import make_renders
     make_renders.export()
-    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', ASSEMBLY_STRAP=os.path.join(ROOT, 'mech/rev_c/band_assembly.step')
+    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', ASSEMBLY_STRAP=os.path.join(ROOT, '.archive/mech_rev_c1/band_assembly.step')
                + '=' + os.path.join(BUILD, 'strap_pieces.glb'))
     run([FREECAD, os.path.abspath(__file__)], os.path.join(LOGS, 'strap_pieces.log'), timeout=600, env=env)
     pairs = []
     for n in ('bond_jig_fit', 'base_jig_fit', 'base_jig', 'pod', 'module_base', 'cell_spacer'):     # r2 tools and parts
-        pairs.append(os.path.join(ROOT, 'mech/rev_c', n + '.step') + '=' + os.path.join(BUILD, n + '.glb'))
+        pairs.append(os.path.join(ROOT, '.archive/mech_rev_c1', n + '.step') + '=' + os.path.join(BUILD, n + '.glb'))
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', STEP2GLB=';'.join(pairs))
     run([FREECAD, os.path.join(HERE, 'step2glb.py')], os.path.join(LOGS, 'step2glb_tools.log'), timeout=900, env=env)
 

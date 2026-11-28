@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build-guide figures for docs/build/assembly.md: a Blender pass (Cycles / OptiX, the docs/media look,
+"""ARCHIVED PIPELINE: figures and PDF of the earlier (r2 / rev C1) build guide, now in .archive/build_guide_rev_c1/.
+The current guide (docs/build/assembly.md) uses the renders in mech/rev_c2/renders/.
+
+Build-guide figures for docs/build/assembly.md: a Blender pass (Cycles / OptiX, the docs/media look,
 nb_blender helpers) renders each figure plus a highlight mask and writes the 2D positions of its anchor
 points; a PIL pass then draws the annotations (leader lines, dot anchors, Noto Sans labels, step
 numbers, motion arrows, highlight outlines).
@@ -23,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BUILD = os.path.join(HERE, 'build')
 LOGS = os.path.join(BUILD, 'logs')
-IMG = os.path.join(ROOT, 'docs', 'build', 'img')
+IMG = os.path.join(ROOT, '.archive', 'build_guide_rev_c1', 'img')     # the r2 / rev C1 guide, archived
 BLENDER = '/usr/bin/blender'
 FREECAD = '/usr/bin/freecad'
 FONT_DIR = '/usr/share/fonts/noto'
@@ -32,7 +35,7 @@ sys.path.insert(0, HERE)
 import manual_figs as MF                              # the assembly-manual figures (0.1 ... 9.1)
 FIGS = list(MF.IDS)                                  # r2: the manual figures only (the r1 Cycles 'hero' is retired)
 
-# bonding jig geometry (mech/rev_c/bond_jig.py), mm
+# bonding jig geometry (.archive/mech_rev_c1/bond_jig.py), mm
 R_U, MOD_PRESS, FLEX_REAL, POD_W, POD_PRESS = 42.0, 1.0, 0.11, 7.1, 0.6
 RS = R_U - MOD_PRESS - FLEX_REAL
 EDGE = POD_W / 2 + 9.0
@@ -57,7 +60,7 @@ def freecad_xsec(dst):
     skin slab (R 30), gold pad (thickened to 0.1 mm to be visible), flex paddle and spine link (0.2 mm),
     foam dot (worn, 1.65 mm), pod shell, webbing in the sleeve and on to the next pods."""
     import FreeCAD, Part, ImportGui
-    sys.path.insert(0, os.path.join(ROOT, 'mech', 'rev_c'))
+    sys.path.insert(0, os.path.join(ROOT, '.archive', 'mech_rev_c1'))
     sys.neurband_lib = True
     import rc as R
     import pod as P
@@ -1415,8 +1418,8 @@ a { color: #1d4f9a; text-decoration: none; }
 """
 
 
-def build_pdf(md_path=os.path.join(ROOT, 'docs', 'build', 'assembly.md'),
-              pdf_path=os.path.join(ROOT, 'docs', 'build', 'neurband_build_manual.pdf')):
+def build_pdf(md_path=os.path.join(ROOT, '.archive', 'build_guide_rev_c1', 'assembly_rev_c1.md'),
+              pdf_path=os.path.join(ROOT, '.archive', 'build_guide_rev_c1', 'neurband_build_manual.pdf')):
     """assembly.md -> HTML (python-markdown) -> PDF (headless Chromium), A4, a page break before each part."""
     import base64, io, markdown, re, tempfile
     from pathlib import Path

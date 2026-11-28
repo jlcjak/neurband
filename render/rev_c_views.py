@@ -4,7 +4,7 @@
 STEP -> GLB with colours through FreeCAD (render/step2glb.py), then Blender. Two looks:
   default      Workbench: flat studio light, outlines, cavity shading. Fast, good for inspecting.
   --beauty     Cycles on the GPU: soft studio light, matte printed plastic. For pictures to show.
-Writes mech/rev_c/renders/view_<shot>.png (Workbench) or shot_<shot>.png (Cycles).
+Writes .archive/mech_rev_c1/renders/view_<shot>.png (Workbench) or shot_<shot>.png (Cycles).
   python3 render/rev_c_views.py [--beauty] [shot ...]
 """
 import os, subprocess, sys
@@ -12,7 +12,7 @@ import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BUILD = os.path.join(HERE, 'build', 'rev_c')
-MECH = os.path.join(ROOT, 'mech', 'rev_c')
+MECH = os.path.join(ROOT, '.archive', 'mech_rev_c1')
 OUT = os.path.join(MECH, 'renders')
 
 # shot: (step file, camera direction (from the model toward the camera), zoom, hidden part-name prefixes)

@@ -1,6 +1,6 @@
 """export_to_print.py - write the four printable parts into to_print/, each already lying on the bed (Z = 0).
 
-Run: /usr/bin/freecadcmd -c "__file__='mech/rev_c/export_to_print.py'; exec(open(__file__).read())"
+Run: /usr/bin/freecadcmd -c "__file__='.archive/mech_rev_c1/export_to_print.py'; exec(open(__file__).read())"
 (or with the GUI offscreen like the other scripts).
 """
 import os, sys

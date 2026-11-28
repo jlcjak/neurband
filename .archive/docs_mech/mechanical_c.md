@@ -1,8 +1,10 @@
+> **Archived.** Earlier rev C housing designs. The current housing is [mech/rev_c2](../../mech/rev_c2/README.md).
+
 # neurband rev C mechanical design (8 pods, one size M)
 
 > **Superseded for the housing (2026-11-28).** The module is now a two-piece case (tub and slide-on lid) with six spring-wing pods;
 > see [mech/rev_c2/README.md](../../mech/rev_c2/README.md). The three-piece case of 2026-11-26 is in
-> [mech/rev_c/README.md](../../mech/rev_c/README.md). This page describes the housings before both.
+> [mech/rev_c/README.md](../mech_rev_c1/README.md). This page describes the housings before both.
 
 Rev C is a small, clean 8-channel bipolar band. The design language is a premium consumer
 wearable: one **continuous woven band**, a small pebble module and no visible clips, lugs or pins.
@@ -22,9 +24,9 @@ QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad mech/rev_c/<part>.py
 build order: pod.py, module.py, strap.py, charge_puck.py, fit.py, assembly.py
 ```
 
-![band](../../mech/rev_c/renders/band_assembly.iso.png)
-![band front](../../mech/rev_c/renders/band_assembly.front.png)
-![on the 160 mm wrist](../../mech/rev_c/renders/fit_160.iso.png)
+![band](../mech_rev_c1/renders/band_assembly.iso.png)
+![band front](../mech_rev_c1/renders/band_assembly.front.png)
+![on the 160 mm wrist](../mech_rev_c1/renders/fit_160.iso.png)
 
 ## 0. Easy-assembly redesign (2026-10-29): what changed
 
@@ -96,8 +98,8 @@ that line.
 
 ## 3. Module (`module.py` -> `module_base`, `module_lid`, `button_cap`, `module_assy`)
 
-![module](../../mech/rev_c/renders/module_assy.iso.png) ![end slot](../../mech/rev_c/renders/module_assy.right.png)
-![base](../../mech/rev_c/renders/module_base.iso.png) ![section](../../mech/rev_c/renders/module_section.right.png)
+![module](../mech_rev_c1/renders/module_assy.iso.png) ![end slot](../mech_rev_c1/renders/module_assy.right.png)
+![base](../mech_rev_c1/renders/module_base.iso.png) ![section](../mech_rev_c1/renders/module_section.right.png)
 
 (`module_section.step` is a cut at X = +3 mm, distal end on the left. It shows the tail U-turn
 into J1, the board on its supports, the cell over the TQFP and the pod 3/4 foam and pads under
@@ -191,7 +193,7 @@ holds the loop clip is full depth (3.35 mm).
   (1.1 mm web between the holes), and two magnets of opposite polarity, glued flush under flat
   spot faces. It has a USB lead. It has no nose: the magnets centre it.
 
-![puck](../../mech/rev_c/renders/charge_puck.iso.png)
+![puck](../mech_rev_c1/renders/charge_puck.iso.png)
 
 **Clash check** (`logs/module_checks.json`, against the real `boards/neurband_c/neurband_c.step`):
 board, parts, cell (including the swell box), tail, button cap, base and lid are all at
@@ -206,7 +208,7 @@ bending, so an FDM base is for fit tests. Per-part settings and the tolerance ch
 
 ## 4. Electrode pods and compliant contact (`pod.py` -> `pod.step`, `pod_with_flex.step`)
 
-![pod](../../mech/rev_c/renders/pod_with_flex.iso.png) ![pod shell](../../mech/rev_c/renders/pod.iso.png)
+![pod](../mech_rev_c1/renders/pod_with_flex.iso.png) ![pod shell](../mech_rev_c1/renders/pod.iso.png)
 
 - **Shape.** A TPU 95A pebble, 9.0 x 32.0 x 3.9 mm (4.75 mm above the skin when worn), with R0.8
   top and face blends. It covers the whole 30 mm flex paddle, and the ends taper from 3.9 mm at
@@ -238,7 +240,7 @@ bending, so an FDM base is for fit tests. Per-part settings and the tolerance ch
 
 ## 5. Strap (`strap.py` -> `strap_slide.step`; the webbing is a swept band in the assemblies)
 
-![slide](../../mech/rev_c/renders/strap_slide.iso.png)
+![slide](../mech_rev_c1/renders/strap_slide.iso.png)
 
 **One closed loop of plain woven elastic**, 20.0 x 1.5 mm (`STRAP_W`, `STRAP_T`; 1.2-1.8 mm allowed,
 so every slot and sleeve clears `STRAP_T_MAX` 1.8). No hook-and-loop, no sewing, no glue.
@@ -293,8 +295,8 @@ second webbing piece and two more parts. Slipping on a pre-set elastic loop is t
 
 ## 6. Fit check (`fit.py` -> `fit_results.json`, `fit_145.step`, `fit_180.step`; `assembly.py` -> `fit_160.step`, `band_assembly.step`)
 
-![145](../../mech/rev_c/renders/fit_145.iso.png) ![160](../../mech/rev_c/renders/fit_160.iso.png) ![180](../../mech/rev_c/renders/fit_180.iso.png)
-![160 top](../../mech/rev_c/renders/fit_160.top.png)
+![145](../mech_rev_c1/renders/fit_145.iso.png) ![160](../mech_rev_c1/renders/fit_160.iso.png) ![180](../mech_rev_c1/renders/fit_180.iso.png)
+![160 top](../mech_rev_c1/renders/fit_160.top.png)
 
 The wrist model is the rev A/B ellipse forearm (`extra/wrists/wrist.py`), now also built at
 145 mm. In each case:

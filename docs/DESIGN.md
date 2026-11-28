@@ -124,7 +124,7 @@ number on every line). Rough cost: 2 × ADS1298 ≈ $40, ESP32-S3-MINI-1 ≈ $4.
 | Main board layout | `.archive/neurband_main_revA/neurband_main.kicad_pcb`, `docs/layout/main_board_layout.md` |
 | Electrode flex (S/M/L/XL) | `.archive/neurband_electrodes_revB/`, `docs/layout/electrode_flex_layout.md` |
 | Schematic review by Codex Sol | `docs/review/sol_schematic_review.md` |
-| Mechanical: wrists, pods, housing, strap, fit check | `mech/`, `extra/wrists/`, `docs/mech/mechanical.md`, `.archive/mech_revAB/fit_results.json` |
+| Mechanical: wrists, pods, housing, strap, fit check | `mech/`, `extra/wrists/`, `.archive/docs_mech/mechanical.md`, `.archive/mech_revAB/fit_results.json` |
 | Firmware (ESP32-S3, PlatformIO) | `firmware/`, `docs/firmware.md` |
 | PC recorder / plotter | `host/neurband_rec.py`, `host/neurband_plot.py` |
 

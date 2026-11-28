@@ -8,7 +8,7 @@ What it answers, for the new cradle design and for the flat case it replaces:
 
 Wrists: three ellipses (145 / 160 / 180 mm, the old size model), one shaped like the owner's
 (small, flat across the back, read off the photo of 2026-11-26) and the same with the extensor
-tendons raised (hand bent back). Run: python3 mech/rev_c/fit.py   -> logs/fit.log, renders/fit_*.png
+tendons raised (hand bent back). Run: python3 .archive/mech_rev_c1/fit.py   -> logs/fit.log, renders/fit_*.png
 """
 import os, sys, math, json
 HERE = os.path.dirname(os.path.abspath(__file__))

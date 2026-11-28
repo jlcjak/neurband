@@ -12,7 +12,7 @@
 - The forearm stub ends in a flat cut: frame shots so it is out of view, or fade it with a dark sleeve.
 - GPU: 2x RTX 3090, Cycles OptiX works (`render/test_hand.py`).
 - STEP -> GLB with colours: FreeCAD GUI offscreen, `ImportGui.insert(step, doc)` then
-  `ImportGui.export([root objects], "x.glb")` (tested on mech/rev_c/band_assembly.step, 1.4 MB).
+  `ImportGui.export([root objects], "x.glb")` (tested on .archive/mech_rev_c1/band_assembly.step, 1.4 MB).
 - Boards -> GLB with components and real colours: `kicad-cli pcb export glb --include-tracks --include-pads
   --include-zones --include-silkscreen --include-soldermask -o board.glb board.kicad_pcb` (check `--help`).
 - Blender imports GLB natively (`bpy.ops.import_scene.gltf`). Replace imported materials with proper

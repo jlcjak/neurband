@@ -13,7 +13,7 @@ band_assembly Detailed CAD of the full wearable on the owner's 157 mm wrist:
                 - 125 mm woven nylon hole half (+X lug -> Pods 2, 1 -> 12 cut-through oval tang holes,
                   buckled through Hole #3 and tucked over the ear clips through two keeper loops).
 
-Run: unset DISPLAY WAYLAND_DISPLAY; QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad mech/rev_c/band.py
+Run: unset DISPLAY WAYLAND_DISPLAY; QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad .archive/mech_rev_c1/band.py
 """
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

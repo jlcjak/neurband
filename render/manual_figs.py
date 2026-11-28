@@ -1,4 +1,4 @@
-"""Assembly-manual figures for docs/build/assembly.md (driven by render/guide_figures.py).
+"""ARCHIVED (earlier r2 / rev C1 guide, see .archive/build_guide_rev_c1/). Assembly-manual figures for docs/build/assembly.md (driven by render/guide_figures.py).
 
 One technical-illustration system for every figure:
 - Blender Workbench (studio light, object outlines, cavity), a light neutral background, low AA,
@@ -73,7 +73,7 @@ GHOST = (0.80, 0.81, 0.82)
 BG = (0.965, 0.962, 0.955)
 W0, H0 = 1400, 900
 
-# module-frame numbers (mm) from mech/rev_c/module.py (r2)
+# module-frame numbers (mm) from .archive/mech_rev_c1/module.py (r2)
 Y_MIN, Y_MAX = -17.45, 19.6
 Y_B0 = -14.8
 BAT_Y0 = -9.53

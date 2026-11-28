@@ -42,5 +42,4 @@ def lid_inlay():
     mark = Part.makeCompound(pieces)
     centre = mark.BoundBox.Center
     mark.translate(V(P.XC - centre.x, -centre.y, 0))
-    mark.rotate(V(P.XC, 0, 0), V(0, 0, 1), 180)
     return mark

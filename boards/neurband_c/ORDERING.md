@@ -18,4 +18,4 @@ below is what that order has to be; the evidence is in
 The routed and reviewed layout is kept in `boards/neurband_c_old/` (not ordered).
 
 The electrode flex is its own Buy it order ([../neurband_c_flex/ORDERING.md](../neurband_c_flex/ORDERING.md)).
-Printed parts are ordered from their own `mech/rev_c/*.fab.json`.
+Printed parts are printed at home from `mech/rev_c2/` (each has its own `.fab.json`).

@@ -3,7 +3,7 @@
 FreeCAD scripts for the housing of **neurband rev C**. The current housing is mechanical revision 2,
 in `rev_c2/`: build notes, print settings and what is not yet verified are in
 [rev_c2/README.md](rev_c2/README.md); assembly is in [docs/build/assembly.md](../docs/build/assembly.md).
-`rev_c/` is the earlier three-piece case (cradle, holder, lid, foam dots), kept for reference.
+The earlier three-piece case (cradle, holder, lid, foam dots) is archived in `.archive/mech_rev_c1/`.
 
 ## Structure
 
@@ -20,7 +20,7 @@ in `rev_c2/`: build notes, print settings and what is not yet verified are in
   - `export_to_print.py`: `to_print/` (parts lying on the bed) and the `.fab.json` files
   - `make_plate.py`: the two Bambu Studio projects in `to_print/`
   - `ref/neurband_c_parts.step`: the main board with its components, exported from KiCad
-- `rev_c/`: the earlier housing, same layout (`module.py`, `band.py`, `jig_adapters.py`)
+- `../.archive/mech_rev_c1/`: the earlier housing (`module.py`, `band.py`, `jig_adapters.py`); `rev_c2/fit.py` still reads it for its comparison
 
 ## Rebuild
 

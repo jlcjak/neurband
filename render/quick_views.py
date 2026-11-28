@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Quick preview renders of mech STEP files (iso / front / top / right PNGs in mech/rev_c/renders/),
+"""Quick preview renders of mech STEP files (iso / front / top / right PNGs in .archive/mech_rev_c1/renders/),
 used while the Backplane quick renderer could not mesh STEP files (Nov 2026).
 STEP -> GLB with colours through FreeCAD (render/step2glb.py), then Blender Workbench (studio light,
 object colours, outlines). Front = view from -Y (distal), right = from +X, top = from +Z.
-  python3 render/quick_views.py mech/rev_c/module_assy.step mech/rev_c/pod.step
+  python3 render/quick_views.py .archive/mech_rev_c1/module_assy.step .archive/mech_rev_c1/pod.step
 """
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BUILD = os.path.join(HERE, 'build', 'quick')
-OUT = os.path.join(ROOT, 'mech', 'rev_c', 'renders')
+OUT = os.path.join(ROOT, '.archive', 'mech_rev_c1', 'renders')
 
 if __name__ == '__main__' and 'bpy' not in sys.modules:
     steps = [os.path.abspath(p) for p in sys.argv[1:]]

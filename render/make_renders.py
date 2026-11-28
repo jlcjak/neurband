@@ -25,7 +25,7 @@ FREECAD = '/usr/bin/freecad'
 BLENDER = '/usr/bin/blender'
 MAIN_PCB = os.path.join(ROOT, 'boards/neurband_c/neurband_c.kicad_pcb')
 FLEX_PCB = os.path.join(ROOT, 'boards/neurband_c_flex/neurband_c_flex.kicad_pcb')
-STEPS = ['band_assembly', 'module_assy', 'fit_160', 'pod_with_flex']      # mech/rev_c/<name>.step
+STEPS = ['band_assembly', 'module_assy', 'fit_160', 'pod_with_flex']      # .archive/mech_rev_c1/<name>.step
 # heaviest first so the two GPU queues finish together
 SHOTS = ['hero_arm', 'hero_arm_wide', 'hero_crop', 'hero_dark', 'hero_dark_wide', 'arm_volar', 'xray', 'flatlay', 'band_product', 'band_bone',
          'exploded', 'pods_inside', 'flex_detail', 'pcb_top', 'pcb_pair']
@@ -73,7 +73,7 @@ def export():
     print('export: mech/rev_c STEP -> GLB (FreeCAD)', flush=True)
     pairs = []
     for n in STEPS:
-        src = os.path.join(ROOT, 'mech/rev_c', n + '.step')
+        src = os.path.join(ROOT, '.archive/mech_rev_c1', n + '.step')
         dst = os.path.join(BUILD, n + '.glb')
         if os.path.exists(dst):
             os.remove(dst)

@@ -470,7 +470,7 @@ STRAP_END_KINDS = ('strap_lock_a', 'strap_lock_b', 'strap_tail_b')
 
 
 def mirror_ring(objs, cx=0.00035, ang_blend=(49.0, 53.0)):
-    """The fitted band (mech/rev_c/fit.py, band_assembly.step) numbers its pods mirrored: pods 1-2 sit
+    """The fitted band (.archive/mech_rev_c1/fit.py, band_assembly.step) numbers its pods mirrored: pods 1-2 sit
     on its -X (ulnar) side, while the real flex has pods 1-2 radial (+X_mech) and 5-8 ulnar
     (docs/layout/flex_c_layout.md). The wrist section in fit.py is an ellipse, so the mirrored band is
     the same fit. Mirror the ring parts about X = 0 (pads, pods and tail centre) and the webbing too,
@@ -1389,7 +1389,7 @@ def wrist_radius_profile(y=BAND_Y, step=0.5):
 
 def gap_centre_deg():
     try:
-        d = json.load(open(os.path.join(ROOT, 'mech/rev_c/fit_results.json')))
+        d = json.load(open(os.path.join(ROOT, '.archive/mech_rev_c1/fit_results.json')))
         return float(d['160']['gap_centre_deg_from_dorsal'])
     except Exception:
         return 141.0

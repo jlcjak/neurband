@@ -9,8 +9,8 @@ Dimensions live in params.py (pure Python, also used by fit.py). Printed parts:
 import os, sys, math, json, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MECH = os.path.dirname(HERE)
-ROOT = os.path.dirname(MECH)
+ROOT = os.path.dirname(os.path.dirname(HERE))     # archived in .archive/mech_rev_c1
+MECH = os.path.join(ROOT, 'mech')                 # shared helpers (cadutil.py) stay in mech/
 sys.path.insert(0, MECH)
 sys.path.insert(0, HERE)
 

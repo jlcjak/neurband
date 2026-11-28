@@ -1,8 +1,11 @@
 # neurband product renders
 
 These are the launch and social-media images of the rev C band. They are Blender 5.2 Cycles renders made
-from the real CAD (`mech/rev_c`) and the real KiCad boards. One command rebuilds every image from the
-current files.
+from the real CAD and the real KiCad boards.
+
+> **These Blender renders show the earlier housings** (r2 and rev C1, now in `.archive/mech_rev_c1/`).
+> The current two-piece case and spring-wing pods (rev C2) are shown by the FreeCAD renders in
+> [mech/rev_c2/renders/](../mech/rev_c2/renders/) and in the [assembly guide](build/assembly.md).
 
 ## Images (`render/out/`)
 
@@ -81,7 +84,7 @@ blender -b --python render/assembly_anim.py -- --scene ring --quick --times 9.4,
   - the cell's leads round the distal +X corner through the lead gate;
   - the USB lead.
 - **The webbing pieces.** The five webbing solids (loop, two wraps, two tails) are fused in
-  `band_assembly.step`. The script rebuilds them with `mech/rev_c/fit.py` under FreeCAD into
+  `band_assembly.step`. The script rebuilds them with `.archive/mech_rev_c1/fit.py` under FreeCAD into
   `render/build/strap_pieces.glb`.
 - **Rendering.** 40 spp with OptiX denoising: about 2 s a frame for the jig and 3 s for the ring on an
   RTX 3090.
@@ -93,15 +96,15 @@ blender -b --python render/assembly_anim.py -- --scene ring --quick --times 9.4,
 python3 render/guide_figures.py                 # every figure (0.1 ... 10.1, r2) and the PDF (~5 min)
 python3 render/guide_figures.py --only 3.5      # one figure (or a list: --only 3.5,4.1); stale files are kept
 python3 render/guide_figures.py --annotate-only # redo the 2D pass (labels, arrows, insets) from render/build/guide/
-python3 render/guide_figures.py --pdf           # only docs/build/neurband_build_manual.pdf from docs/build/assembly.md
+python3 render/guide_figures.py --pdf           # only the archived rev C1 PDF manual
 python3 render/guide_figures.py --xsec          # also rebuild the pod cross-section solids (FreeCAD)
 ```
 
 - **Output.**
-  - `docs/build/img/m<part>-<n>_<name>.png`, one per step figure of the r2 guide (0.1 ... 10.1). They
+  - `.archive/build_guide_rev_c1/img/m<part>-<n>_<name>.png`, one per step figure of the r2 guide (0.1 ... 10.1). They
     are about 1400 px wide and readable at 900 px.
   - `docs/build/img/r2_hero.jpg`, `r2_exploded.jpg`, `r2_on_wrist*.jpg`: the Cycles beauty shots.
-  - `docs/build/neurband_build_manual.pdf`: A4, built from `assembly.md` with python-markdown and
+  - `.archive/build_guide_rev_c1/neurband_build_manual.pdf`: A4, built from `assembly.md` with python-markdown and
     headless Chromium; images as JPEG; a page break before each part.
 
   On a full run, any other file in `docs/build/img/` is deleted.
@@ -157,7 +160,7 @@ Every run does the following:
    - The same export of `boards/neurband_c_flex/neurband_c_flex.kicad_pcb` to `flex_board.glb`, when
      that file exists. Without it, `flex_detail` falls back to the flex modelled in
      `band_assembly.step`.
-   - FreeCAD (`render/step2glb.py`, ImportGui offscreen) converts `mech/rev_c/band_assembly.step`,
+   - FreeCAD (`render/step2glb.py`, ImportGui offscreen) converts `.archive/mech_rev_c1/band_assembly.step`,
      `module_assy.step`, `fit_160.step` and `pod_with_flex.step` to GLB, keeping part names and colours.
 2. It renders each shot in its own `blender -b` process (`render/nb_blender.py`). There is one worker
    queue per GPU (`--gpus 0,1`), with Cycles OptiX on each. Logs go to `render/build/logs/`.

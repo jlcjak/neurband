@@ -14,7 +14,7 @@ lid      A clean, buttonless tub printed top-down: unbroken flat top with only t
          internal antenna-keepout fence and cell stops, and two +/-X snap wings that hook under the
          cradle inside the strap slots (so a tight strap locks the whole sandwich shut).
 
-Run: unset DISPLAY WAYLAND_DISPLAY; QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad mech/rev_c/module.py
+Run: unset DISPLAY WAYLAND_DISPLAY; QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad .archive/mech_rev_c1/module.py
 """
 import os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

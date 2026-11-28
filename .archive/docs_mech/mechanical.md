@@ -1,3 +1,5 @@
+> **Archived.** Rev A/B mechanics. The current housing is [mech/rev_c2](../../mech/rev_c2/README.md).
+
 # neurband mechanical design (first iteration)
 
 Mechanical CAD for the 16-channel bipolar sEMG wristband. All parts are FreeCAD Python scripts in

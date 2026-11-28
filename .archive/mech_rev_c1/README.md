@@ -1,3 +1,5 @@
+> **Archived (2026-11-28).** Rev C1 housing: three-piece case (cradle, holder, lid) with foam dots under the electrodes. Superseded by [mech/rev_c2](../../mech/rev_c2/README.md). The scripts still run from here: `freecadcmd` / `python3 .archive/mech_rev_c1/<script>.py`.
+
 # neurband rev C housing: compact 35 mm module + 100% 3D-printed lug bars + zero-glue side-ear clip pods (2026-11-26)
 
 Five printed wearable parts (`cradle` x1, `holder` x1, `lid` x1, `lug_bar` x2, `pod` x6) and one flat bonding jig (`bond_jig` x1), built around your fabricated boards, `302030` LiPo cell, **22 mm Tech-Protect Nylon Classic** two-piece buckle strap (the fenix 5/6/7/8 47 mm, QuickFit 22 version; measured 22 mm wide; QuickFit clips popped off to use its sewn nylon loops directly; piece lengths taken as `92 + 125 mm` from the shop page, not yet measured), and 5 mm punched `1.27 mm` foam dots. **Zero glue, zero metal pins/screws, zero TPU.**
@@ -59,9 +61,9 @@ Follow the [illustrated assembly guide](../../docs/build/assembly.md) for the dr
 ## Rebuild
 
 ```bash
-python3 mech/rev_c/fit.py
+python3 .archive/mech_rev_c1/fit.py
 unset DISPLAY WAYLAND_DISPLAY
-for f in module band sections jig_adapters export_to_print; do QT_QPA_PLATFORMTHEME="" QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad mech/rev_c/$f.py; done
-python3 mech/rev_c/sections.py
+for f in module band sections jig_adapters export_to_print; do QT_QPA_PLATFORMTHEME="" QT_QPA_PLATFORM=offscreen timeout 300 /usr/bin/freecad .archive/mech_rev_c1/$f.py; done
+python3 .archive/mech_rev_c1/sections.py
 python3 render/rev_c_views.py
 ```

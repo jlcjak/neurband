@@ -2,7 +2,7 @@
 
 Geometry comes from the native board via kicad_geom.py (build/geom.json): the
 antenna copper polygon, the four filled GND layers and the GND vias.  Mechanics
-(cell, housing, flex pods, wrist) are simple boxes taken from docs/mech/mechanical_c.md
+(cell, housing, flex pods, wrist) are simple boxes taken from .archive/docs_mech/mechanical_c.md
 and docs/layout/flex_c_layout.md.
 
 Frame: x = KiCad x, y = KiCad y (mm), z up, z = 0 at the board bottom copper.  Using

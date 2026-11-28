@@ -1,13 +1,14 @@
 """sections.py - cut drawings of the module (exact slices of the solids, drawn with matplotlib).
 
-Step 1 (FreeCAD):  freecadcmd -c "__file__='mech/rev_c/sections.py'; exec(open(__file__).read())"
+Step 1 (FreeCAD):  freecadcmd -c "__file__='.archive/mech_rev_c1/sections.py'; exec(open(__file__).read())"
                    slices every solid of the module and writes logs/sections.json, and saves
                    module_section_xz.step / module_section_yz.step (half models for the 3D viewer).
-Step 2 (python3):  python3 mech/rev_c/sections.py     draws renders/section_*.png from that file.
+Step 2 (python3):  python3 .archive/mech_rev_c1/sections.py     draws renders/section_*.png from that file.
 """
 import os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'mech'))
 import params as P
 
 CUTS = [                                   # name, plane ('y' = XZ drawing, 'x' = YZ drawing), position, title

@@ -135,14 +135,14 @@ def design_c2():
 
 
 def design_c1():
-    """The rev C1 cradle, taken from its own scripts (mech/rev_c) so nothing is retyped."""
+    """The rev C1 cradle, taken from its own scripts (.archive/mech_rev_c1) so nothing is retyped."""
     code = ("import json, fit as F, params as P\n"
             "d = F.design_new()\n"
             "u = [(P.XC + P.BODY_HX * i / 80.0, P.facet_z(P.XC + P.BODY_HX * i / 80.0)) for i in range(-80, 81)]\n"
             "print(json.dumps(dict(electrodes=d['electrodes'], hard=d['hard'], anchors={str(k): v for k, v in d['anchors'].items()},\n"
             "    lugs=d['lugs'], top=d['top'], half=d['half'], xc=d['xc'], lug_hx=d['lug_hx'], pod_floor=d['pod_floor'], pod_w=d['pod_w'],\n"
             "    pod_h=d['pod_h'], under=u, bar=[P.XC, P.BODY_HX + P.PIN_DX, P.BAR_ZC, P.BAR_W, P.BAR_H], standoff=P.STANDOFF)))\n")
-    out = subprocess.run([sys.executable, '-c', code], cwd=os.path.join(os.path.dirname(HERE), 'rev_c'), capture_output=True, text=True, check=True)
+    out = subprocess.run([sys.executable, '-c', code], cwd=os.path.join(os.path.dirname(os.path.dirname(HERE)), '.archive', 'mech_rev_c1'), capture_output=True, text=True, check=True)
     d = json.loads(out.stdout.strip().splitlines()[-1])
     d['anchors'] = {int(k): tuple(v) for k, v in d['anchors'].items()}
     d['electrodes'] = [tuple(tuple(p) for p in el) for el in d['electrodes']]
