@@ -102,10 +102,6 @@ The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/REA
 |---|---|
 | ![](docs/science/figures/emgfwd_cross_section.png) | ![](docs/science/figures/emgfwd_skin_map.png) |
 
-**Honest expectations** (per user, with calibration): 6–8 hand/wrist postures at ~90–98 %, pinches and thumb
-swipes at ~75–90 %, 2-axis wrist control. Not expected: models that work across people without calibration,
-typing, fluent handwriting.
-
 ## Repository
 
 | Path | What |
