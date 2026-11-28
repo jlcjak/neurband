@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "session_id": "words_4_20261128_172104",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T17:21:04",
+  "rate_hz": 2000,
+  "duration_s": 67.005,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "glyph",
+      "kind": "word",
+      "start_sample": 239746,
+      "end_sample": 246690,
+      "discarded": false,
+      "created": "2026-11-28T17:21:09"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "quick",
+      "kind": "word",
+      "start_sample": 247618,
+      "end_sample": 254444,
+      "discarded": false,
+      "created": "2026-11-28T17:21:12"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "make",
+      "kind": "word",
+      "start_sample": 255180,
+      "end_sample": 261110,
+      "discarded": false,
+      "created": "2026-11-28T17:21:16"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "lazy",
+      "kind": "word",
+      "start_sample": 261702,
+      "end_sample": 266817,
+      "discarded": false,
+      "created": "2026-11-28T17:21:19"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "with",
+      "kind": "word",
+      "start_sample": 267424,
+      "end_sample": 272874,
+      "discarded": false,
+      "created": "2026-11-28T17:21:22"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "jumps",
+      "kind": "word",
+      "start_sample": 273514,
+      "end_sample": 280292,
+      "discarded": false,
+      "created": "2026-11-28T17:21:25"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "vexed",
+      "kind": "word",
+      "start_sample": 281011,
+      "end_sample": 287614,
+      "discarded": false,
+      "created": "2026-11-28T17:21:29"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "train",
+      "kind": "word",
+      "start_sample": 288220,
+      "end_sample": 294742,
+      "discarded": false,
+      "created": "2026-11-28T17:21:33"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "good job!",
+      "kind": "word",
+      "start_sample": 295269,
+      "end_sample": 306540,
+      "discarded": false,
+      "created": "2026-11-28T17:21:38"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "yes, ok.",
+      "kind": "word",
+      "start_sample": 307178,
+      "end_sample": 317935,
+      "discarded": false,
+      "created": "2026-11-28T17:21:44"
+    },
+    {
+      "id": "tsp_0011",
+      "text": "dozen",
+      "kind": "word",
+      "start_sample": 318639,
+      "end_sample": 324393,
+      "discarded": false,
+      "created": "2026-11-28T17:21:47"
+    },
+    {
+      "id": "tsp_0012",
+      "text": "work",
+      "kind": "word",
+      "start_sample": 324969,
+      "end_sample": 330773,
+      "discarded": false,
+      "created": "2026-11-28T17:21:51"
+    },
+    {
+      "id": "tsp_0013",
+      "text": "fast",
+      "kind": "word",
+      "start_sample": 331491,
+      "end_sample": 337085,
+      "discarded": false,
+      "created": "2026-11-28T17:21:54"
+    },
+    {
+      "id": "tsp_0014",
+      "text": "wrist",
+      "kind": "word",
+      "start_sample": 337614,
+      "end_sample": 344391,
+      "discarded": false,
+      "created": "2026-11-28T17:21:57"
+    },
+    {
+      "id": "tsp_0015",
+      "text": "take",
+      "kind": "word",
+      "start_sample": 344934,
+      "end_sample": 350994,
+      "discarded": false,
+      "created": "2026-11-28T17:22:01"
+    },
+    {
+      "id": "tsp_0016",
+      "text": "my",
+      "kind": "word",
+      "start_sample": 351360,
+      "end_sample": 354891,
+      "discarded": false,
+      "created": "2026-11-28T17:22:03"
+    },
+    {
+      "id": "tsp_0017",
+      "text": "jazz",
+      "kind": "word",
+      "start_sample": 355275,
+      "end_sample": 360903,
+      "discarded": false,
+      "created": "2026-11-28T17:22:06"
+    },
+    {
+      "id": "tsp_0018",
+      "text": "jugs",
+      "kind": "word",
+      "start_sample": 361303,
+      "end_sample": 367265,
+      "discarded": false,
+      "created": "2026-11-28T17:22:09"
+    }
+  ],
+  "invalid_spans": []
+}

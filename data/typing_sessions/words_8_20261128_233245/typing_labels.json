@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "session_id": "words_8_20261128_233245",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T23:32:45",
+  "rate_hz": 2000,
+  "duration_s": 34.776,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "pack",
+      "kind": "word",
+      "start_sample": 3956004,
+      "end_sample": 3961845,
+      "discarded": false,
+      "created": "2026-11-28T23:32:48"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "done",
+      "kind": "word",
+      "start_sample": 3962500,
+      "end_sample": 3966931,
+      "discarded": false,
+      "created": "2026-11-28T23:32:51"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "vexed",
+      "kind": "word",
+      "start_sample": 3967393,
+      "end_sample": 3972827,
+      "discarded": false,
+      "created": "2026-11-28T23:32:54"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "and",
+      "kind": "word",
+      "start_sample": 3973321,
+      "end_sample": 3976972,
+      "discarded": false,
+      "created": "2026-11-28T23:32:56"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "dog",
+      "kind": "word",
+      "start_sample": 3977220,
+      "end_sample": 3982912,
+      "discarded": false,
+      "created": "2026-11-28T23:32:59"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "sphinx",
+      "kind": "word",
+      "start_sample": 3982916,
+      "end_sample": 3988709,
+      "discarded": false,
+      "created": "2026-11-28T23:33:02"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "next",
+      "kind": "word",
+      "start_sample": 3989343,
+      "end_sample": 3994015,
+      "discarded": false,
+      "created": "2026-11-28T23:33:05"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "jumps",
+      "kind": "word",
+      "start_sample": 3994478,
+      "end_sample": 4001128,
+      "discarded": false,
+      "created": "2026-11-28T23:33:08"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "jugs",
+      "kind": "word",
+      "start_sample": 4001625,
+      "end_sample": 4005782,
+      "discarded": false,
+      "created": "2026-11-28T23:33:10"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "hi, there!",
+      "kind": "word",
+      "start_sample": 4006257,
+      "end_sample": 4019475,
+      "discarded": false,
+      "created": "2026-11-28T23:33:17"
+    }
+  ],
+  "invalid_spans": []
+}

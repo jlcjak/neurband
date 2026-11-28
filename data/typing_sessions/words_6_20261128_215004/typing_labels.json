@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "session_id": "words_6_20261128_215004",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T21:50:04",
+  "rate_hz": 2000,
+  "duration_s": 25.254,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "hello there",
+      "kind": "word",
+      "start_sample": 663489,
+      "end_sample": 668594,
+      "discarded": true,
+      "created": "2026-11-28T21:50:07"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "hello there",
+      "kind": "word",
+      "start_sample": 683806,
+      "end_sample": 698597,
+      "discarded": false,
+      "created": "2026-11-28T21:50:22"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "hello there",
+      "kind": "word",
+      "start_sample": 702450,
+      "end_sample": 717909,
+      "discarded": false,
+      "created": "2026-11-28T21:50:32"
+    }
+  ],
+  "invalid_spans": []
+}

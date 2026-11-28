@@ -28,7 +28,7 @@ Switch to **Typing (CTC) → 1. Capture & Train**:
 2. **Continuous Words & Custom Drills:**
    - Switch the mode dropdown to **Continuous Words** to record smooth multi-letter words/phrases while holding `Space`.
    - Use the **Custom word / phrase** box (separate multiple targets with `;`) to drill specific words or tricky letter transitions.
-3. Click **■ Stop & Save Session** when finished. Sessions are saved locally to `data/typing_sessions/` (ignored by git) and can be renamed with the `✎` button.
+3. Click **■ Stop & Save Session** when finished. Sessions are saved to `data/typing_sessions/` (sample training sessions and trained checkpoints in `data/typing_models/` are included in this repo) and can be renamed with the `✎` button.
 
 ## 3. Training a Model
 

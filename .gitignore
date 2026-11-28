@@ -51,8 +51,11 @@ extra/wrists/*.step
 mfg/
 render/out/
 render/scenes/
-# local recordings, training datasets, and trained checkpoints (never published)
-data/
+# local raw recordings, demos, and old drawboard data (typing_sessions + typing_models are published)
+data/*
+!data/typing_sessions/
+!data/typing_models/
+data/typing_sessions/characters_1_20261128_120234/
 recordings/
 # local backups and editor history
 .archive/backups/

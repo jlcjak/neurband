@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "session_id": "words_2_20261128_155848",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T15:58:48",
+  "rate_hz": 2000,
+  "duration_s": 101.484,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "dog",
+      "kind": "word",
+      "start_sample": 14814,
+      "end_sample": 19790,
+      "discarded": false,
+      "created": "2026-11-28T15:58:52"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "box",
+      "kind": "word",
+      "start_sample": 20589,
+      "end_sample": 24554,
+      "discarded": true,
+      "created": "2026-11-28T15:58:54"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "pack",
+      "kind": "word",
+      "start_sample": 24795,
+      "end_sample": 25290,
+      "discarded": true,
+      "created": "2026-11-28T15:58:55"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "done",
+      "kind": "word",
+      "start_sample": 31701,
+      "end_sample": 33588,
+      "discarded": true,
+      "created": "2026-11-28T15:58:59"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "wrist",
+      "kind": "word",
+      "start_sample": 39182,
+      "end_sample": 49576,
+      "discarded": false,
+      "created": "2026-11-28T15:59:07"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "vexed",
+      "kind": "word",
+      "start_sample": 50468,
+      "end_sample": 57054,
+      "discarded": false,
+      "created": "2026-11-28T15:59:11"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "brown",
+      "kind": "word",
+      "start_sample": 57981,
+      "end_sample": 65285,
+      "discarded": false,
+      "created": "2026-11-28T15:59:15"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "vow",
+      "kind": "word",
+      "start_sample": 66133,
+      "end_sample": 70184,
+      "discarded": false,
+      "created": "2026-11-28T15:59:17"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "for",
+      "kind": "word",
+      "start_sample": 70928,
+      "end_sample": 74620,
+      "discarded": false,
+      "created": "2026-11-28T15:59:19"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "jumps",
+      "kind": "word",
+      "start_sample": 75372,
+      "end_sample": 82932,
+      "discarded": false,
+      "created": "2026-11-28T15:59:23"
+    },
+    {
+      "id": "tsp_0011",
+      "text": "typing",
+      "kind": "word",
+      "start_sample": 83860,
+      "end_sample": 93594,
+      "discarded": false,
+      "created": "2026-11-28T15:59:29"
+    },
+    {
+      "id": "tsp_0012",
+      "text": "glyph",
+      "kind": "word",
+      "start_sample": 94298,
+      "end_sample": 102244,
+      "discarded": false,
+      "created": "2026-11-28T15:59:33"
+    },
+    {
+      "id": "tsp_0013",
+      "text": "fox",
+      "kind": "word",
+      "start_sample": 103043,
+      "end_sample": 106704,
+      "discarded": false,
+      "created": "2026-11-28T15:59:35"
+    },
+    {
+      "id": "tsp_0014",
+      "text": "know",
+      "kind": "word",
+      "start_sample": 107407,
+      "end_sample": 112745,
+      "discarded": false,
+      "created": "2026-11-28T15:59:38"
+    },
+    {
+      "id": "tsp_0015",
+      "text": "take",
+      "kind": "word",
+      "start_sample": 113417,
+      "end_sample": 119251,
+      "discarded": false,
+      "created": "2026-11-28T15:59:42"
+    },
+    {
+      "id": "tsp_0016",
+      "text": "signal",
+      "kind": "word",
+      "start_sample": 120178,
+      "end_sample": 127980,
+      "discarded": false,
+      "created": "2026-11-28T15:59:46"
+    },
+    {
+      "id": "tsp_0018",
+      "text": "band",
+      "kind": "word",
+      "start_sample": 141728,
+      "end_sample": 148519,
+      "discarded": true,
+      "created": "2026-11-28T15:59:56"
+    },
+    {
+      "id": "tsp_0019",
+      "text": "that",
+      "kind": "word",
+      "start_sample": 151029,
+      "end_sample": 156767,
+      "discarded": false,
+      "created": "2026-11-28T16:00:00"
+    },
+    {
+      "id": "tsp_0020",
+      "text": "you",
+      "kind": "word",
+      "start_sample": 157678,
+      "end_sample": 161626,
+      "discarded": false,
+      "created": "2026-11-28T16:00:03"
+    },
+    {
+      "id": "tsp_0021",
+      "text": "hello",
+      "kind": "word",
+      "start_sample": 162395,
+      "end_sample": 168436,
+      "discarded": false,
+      "created": "2026-11-28T16:00:06"
+    },
+    {
+      "id": "tsp_0022",
+      "text": "yes, ok.",
+      "kind": "word",
+      "start_sample": 169221,
+      "end_sample": 184642,
+      "discarded": false,
+      "created": "2026-11-28T16:00:14"
+    },
+    {
+      "id": "tsp_0023",
+      "text": "train",
+      "kind": "word",
+      "start_sample": 186067,
+      "end_sample": 193482,
+      "discarded": false,
+      "created": "2026-11-28T16:00:19"
+    },
+    {
+      "id": "tsp_0024",
+      "text": "good job!",
+      "kind": "word",
+      "start_sample": 194201,
+      "end_sample": 204752,
+      "discarded": false,
+      "created": "2026-11-28T16:00:24"
+    },
+    {
+      "id": "tsp_0025",
+      "text": "and",
+      "kind": "word",
+      "start_sample": 206110,
+      "end_sample": 210378,
+      "discarded": false,
+      "created": "2026-11-28T16:00:27"
+    }
+  ],
+  "invalid_spans": []
+}

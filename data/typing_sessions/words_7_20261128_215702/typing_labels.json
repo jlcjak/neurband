@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "session_id": "words_7_20261128_215702",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T21:57:02",
+  "rate_hz": 2000,
+  "duration_s": 57.573,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "a! bcdef. ghi, jkl  mnopq!rstuvwxyz",
+      "kind": "word",
+      "start_sample": 305870,
+      "end_sample": 360499,
+      "discarded": false,
+      "created": "2026-11-28T21:57:35"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "a! bcdef. ghi, jkl  mnopq!rstuvwxyz",
+      "kind": "word",
+      "start_sample": 366986,
+      "end_sample": 424916,
+      "discarded": false,
+      "created": "2026-11-28T21:58:07"
+    }
+  ],
+  "invalid_spans": []
+}

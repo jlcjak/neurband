@@ -1,0 +1,1961 @@
+{
+  "version": 1,
+  "session_id": "characters_6_20261128_155155",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-28T15:51:55",
+  "rate_hz": 2000,
+  "duration_s": 303.849,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 150159,
+      "end_sample": 150814,
+      "discarded": false,
+      "created": "2026-11-28T15:51:56"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 152014,
+      "end_sample": 153038,
+      "discarded": false,
+      "created": "2026-11-28T15:51:57"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 153983,
+      "end_sample": 155198,
+      "discarded": false,
+      "created": "2026-11-28T15:51:58"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 156575,
+      "end_sample": 157806,
+      "discarded": false,
+      "created": "2026-11-28T15:52:00"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 162110,
+      "end_sample": 163019,
+      "discarded": false,
+      "created": "2026-11-28T15:52:02"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 163996,
+      "end_sample": 165547,
+      "discarded": false,
+      "created": "2026-11-28T15:52:04"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 166443,
+      "end_sample": 167803,
+      "discarded": false,
+      "created": "2026-11-28T15:52:05"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 169241,
+      "end_sample": 171705,
+      "discarded": true,
+      "created": "2026-11-28T15:52:07"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 185075,
+      "end_sample": 187024,
+      "discarded": false,
+      "created": "2026-11-28T15:52:14"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 187840,
+      "end_sample": 189167,
+      "discarded": false,
+      "created": "2026-11-28T15:52:15"
+    },
+    {
+      "id": "tsp_0011",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 190000,
+      "end_sample": 191406,
+      "discarded": false,
+      "created": "2026-11-28T15:52:16"
+    },
+    {
+      "id": "tsp_0012",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 192334,
+      "end_sample": 193820,
+      "discarded": false,
+      "created": "2026-11-28T15:52:18"
+    },
+    {
+      "id": "tsp_0013",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 194637,
+      "end_sample": 196092,
+      "discarded": false,
+      "created": "2026-11-28T15:52:19"
+    },
+    {
+      "id": "tsp_0014",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 196891,
+      "end_sample": 198506,
+      "discarded": false,
+      "created": "2026-11-28T15:52:20"
+    },
+    {
+      "id": "tsp_0015",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 199578,
+      "end_sample": 200953,
+      "discarded": false,
+      "created": "2026-11-28T15:52:21"
+    },
+    {
+      "id": "tsp_0016",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 202072,
+      "end_sample": 203259,
+      "discarded": false,
+      "created": "2026-11-28T15:52:22"
+    },
+    {
+      "id": "tsp_0017",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 204519,
+      "end_sample": 205350,
+      "discarded": false,
+      "created": "2026-11-28T15:52:23"
+    },
+    {
+      "id": "tsp_0018",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 206327,
+      "end_sample": 207893,
+      "discarded": false,
+      "created": "2026-11-28T15:52:25"
+    },
+    {
+      "id": "tsp_0019",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 209877,
+      "end_sample": 211269,
+      "discarded": false,
+      "created": "2026-11-28T15:52:26"
+    },
+    {
+      "id": "tsp_0020",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 213506,
+      "end_sample": 215264,
+      "discarded": false,
+      "created": "2026-11-28T15:52:28"
+    },
+    {
+      "id": "tsp_0021",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 216225,
+      "end_sample": 217379,
+      "discarded": false,
+      "created": "2026-11-28T15:52:29"
+    },
+    {
+      "id": "tsp_0022",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 218335,
+      "end_sample": 219741,
+      "discarded": false,
+      "created": "2026-11-28T15:52:31"
+    },
+    {
+      "id": "tsp_0023",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 220638,
+      "end_sample": 221741,
+      "discarded": false,
+      "created": "2026-11-28T15:52:32"
+    },
+    {
+      "id": "tsp_0024",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 223101,
+      "end_sample": 225418,
+      "discarded": false,
+      "created": "2026-11-28T15:52:33"
+    },
+    {
+      "id": "tsp_0025",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 227114,
+      "end_sample": 228793,
+      "discarded": false,
+      "created": "2026-11-28T15:52:35"
+    },
+    {
+      "id": "tsp_0026",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 230361,
+      "end_sample": 233892,
+      "discarded": true,
+      "created": "2026-11-28T15:52:38"
+    },
+    {
+      "id": "tsp_0027",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 239970,
+      "end_sample": 242384,
+      "discarded": false,
+      "created": "2026-11-28T15:52:42"
+    },
+    {
+      "id": "tsp_0028",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 244526,
+      "end_sample": 246701,
+      "discarded": false,
+      "created": "2026-11-28T15:52:44"
+    },
+    {
+      "id": "tsp_0029",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 248030,
+      "end_sample": 249706,
+      "discarded": false,
+      "created": "2026-11-28T15:52:46"
+    },
+    {
+      "id": "tsp_0030",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 250939,
+      "end_sample": 251933,
+      "discarded": false,
+      "created": "2026-11-28T15:52:47"
+    },
+    {
+      "id": "tsp_0031",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 253050,
+      "end_sample": 254519,
+      "discarded": false,
+      "created": "2026-11-28T15:52:48"
+    },
+    {
+      "id": "tsp_0032",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 255624,
+      "end_sample": 258187,
+      "discarded": false,
+      "created": "2026-11-28T15:52:50"
+    },
+    {
+      "id": "tsp_0033",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 259766,
+      "end_sample": 261397,
+      "discarded": false,
+      "created": "2026-11-28T15:52:51"
+    },
+    {
+      "id": "tsp_0034",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 262372,
+      "end_sample": 264049,
+      "discarded": false,
+      "created": "2026-11-28T15:52:53"
+    },
+    {
+      "id": "tsp_0035",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 265665,
+      "end_sample": 266901,
+      "discarded": false,
+      "created": "2026-11-28T15:52:54"
+    },
+    {
+      "id": "tsp_0036",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 267939,
+      "end_sample": 269263,
+      "discarded": false,
+      "created": "2026-11-28T15:52:55"
+    },
+    {
+      "id": "tsp_0037",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 272924,
+      "end_sample": 274508,
+      "discarded": false,
+      "created": "2026-11-28T15:52:58"
+    },
+    {
+      "id": "tsp_0038",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 275580,
+      "end_sample": 277036,
+      "discarded": false,
+      "created": "2026-11-28T15:52:59"
+    },
+    {
+      "id": "tsp_0039",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 278504,
+      "end_sample": 279671,
+      "discarded": false,
+      "created": "2026-11-28T15:53:01"
+    },
+    {
+      "id": "tsp_0040",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 281494,
+      "end_sample": 283813,
+      "discarded": false,
+      "created": "2026-11-28T15:53:03"
+    },
+    {
+      "id": "tsp_0041",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 284440,
+      "end_sample": 286564,
+      "discarded": false,
+      "created": "2026-11-28T15:53:04"
+    },
+    {
+      "id": "tsp_0042",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 287346,
+      "end_sample": 288479,
+      "discarded": false,
+      "created": "2026-11-28T15:53:05"
+    },
+    {
+      "id": "tsp_0043",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 289393,
+      "end_sample": 290144,
+      "discarded": false,
+      "created": "2026-11-28T15:53:06"
+    },
+    {
+      "id": "tsp_0044",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 290928,
+      "end_sample": 292399,
+      "discarded": false,
+      "created": "2026-11-28T15:53:07"
+    },
+    {
+      "id": "tsp_0045",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 293104,
+      "end_sample": 295230,
+      "discarded": false,
+      "created": "2026-11-28T15:53:08"
+    },
+    {
+      "id": "tsp_0046",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 296269,
+      "end_sample": 297628,
+      "discarded": false,
+      "created": "2026-11-28T15:53:10"
+    },
+    {
+      "id": "tsp_0047",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 299083,
+      "end_sample": 300745,
+      "discarded": false,
+      "created": "2026-11-28T15:53:11"
+    },
+    {
+      "id": "tsp_0048",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 303032,
+      "end_sample": 304630,
+      "discarded": false,
+      "created": "2026-11-28T15:53:13"
+    },
+    {
+      "id": "tsp_0049",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 305606,
+      "end_sample": 306421,
+      "discarded": false,
+      "created": "2026-11-28T15:53:14"
+    },
+    {
+      "id": "tsp_0050",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 307509,
+      "end_sample": 309256,
+      "discarded": false,
+      "created": "2026-11-28T15:53:15"
+    },
+    {
+      "id": "tsp_0051",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 310644,
+      "end_sample": 312019,
+      "discarded": false,
+      "created": "2026-11-28T15:53:17"
+    },
+    {
+      "id": "tsp_0052",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 312882,
+      "end_sample": 314897,
+      "discarded": false,
+      "created": "2026-11-28T15:53:18"
+    },
+    {
+      "id": "tsp_0053",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 315734,
+      "end_sample": 317456,
+      "discarded": false,
+      "created": "2026-11-28T15:53:20"
+    },
+    {
+      "id": "tsp_0054",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 318511,
+      "end_sample": 321931,
+      "discarded": false,
+      "created": "2026-11-28T15:53:22"
+    },
+    {
+      "id": "tsp_0055",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 323228,
+      "end_sample": 324920,
+      "discarded": true,
+      "created": "2026-11-28T15:53:23",
+      "discard_reason": "no band data (BLE drop)"
+    },
+    {
+      "id": "tsp_0056",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 325960,
+      "end_sample": 327415,
+      "discarded": false,
+      "created": "2026-11-28T15:53:25"
+    },
+    {
+      "id": "tsp_0057",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 328679,
+      "end_sample": 330499,
+      "discarded": false,
+      "created": "2026-11-28T15:53:26"
+    },
+    {
+      "id": "tsp_0058",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 331315,
+      "end_sample": 332499,
+      "discarded": false,
+      "created": "2026-11-28T15:53:27"
+    },
+    {
+      "id": "tsp_0059",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 333730,
+      "end_sample": 335314,
+      "discarded": false,
+      "created": "2026-11-28T15:53:28"
+    },
+    {
+      "id": "tsp_0060",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 336848,
+      "end_sample": 337984,
+      "discarded": false,
+      "created": "2026-11-28T15:53:30"
+    },
+    {
+      "id": "tsp_0061",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 339104,
+      "end_sample": 341101,
+      "discarded": false,
+      "created": "2026-11-28T15:53:31"
+    },
+    {
+      "id": "tsp_0062",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 342125,
+      "end_sample": 343931,
+      "discarded": false,
+      "created": "2026-11-28T15:53:33"
+    },
+    {
+      "id": "tsp_0063",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 344811,
+      "end_sample": 346791,
+      "discarded": false,
+      "created": "2026-11-28T15:53:34"
+    },
+    {
+      "id": "tsp_0064",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 347543,
+      "end_sample": 349319,
+      "discarded": false,
+      "created": "2026-11-28T15:53:35"
+    },
+    {
+      "id": "tsp_0065",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 350199,
+      "end_sample": 351557,
+      "discarded": false,
+      "created": "2026-11-28T15:53:37"
+    },
+    {
+      "id": "tsp_0066",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 352436,
+      "end_sample": 354453,
+      "discarded": false,
+      "created": "2026-11-28T15:53:38"
+    },
+    {
+      "id": "tsp_0067",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 355282,
+      "end_sample": 357089,
+      "discarded": false,
+      "created": "2026-11-28T15:53:39"
+    },
+    {
+      "id": "tsp_0068",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 358034,
+      "end_sample": 360239,
+      "discarded": false,
+      "created": "2026-11-28T15:53:41"
+    },
+    {
+      "id": "tsp_0069",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 361247,
+      "end_sample": 362605,
+      "discarded": false,
+      "created": "2026-11-28T15:53:42"
+    },
+    {
+      "id": "tsp_0070",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 363772,
+      "end_sample": 365355,
+      "discarded": false,
+      "created": "2026-11-28T15:53:43"
+    },
+    {
+      "id": "tsp_0071",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 366348,
+      "end_sample": 368649,
+      "discarded": false,
+      "created": "2026-11-28T15:53:45"
+    },
+    {
+      "id": "tsp_0072",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 369641,
+      "end_sample": 371032,
+      "discarded": false,
+      "created": "2026-11-28T15:53:46"
+    },
+    {
+      "id": "tsp_0073",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 374421,
+      "end_sample": 375683,
+      "discarded": false,
+      "created": "2026-11-28T15:53:49"
+    },
+    {
+      "id": "tsp_0074",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 377506,
+      "end_sample": 378992,
+      "discarded": false,
+      "created": "2026-11-28T15:53:50"
+    },
+    {
+      "id": "tsp_0075",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 380303,
+      "end_sample": 382511,
+      "discarded": false,
+      "created": "2026-11-28T15:53:52"
+    },
+    {
+      "id": "tsp_0076",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 383600,
+      "end_sample": 385245,
+      "discarded": false,
+      "created": "2026-11-28T15:53:53"
+    },
+    {
+      "id": "tsp_0077",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 386122,
+      "end_sample": 387850,
+      "discarded": false,
+      "created": "2026-11-28T15:53:55"
+    },
+    {
+      "id": "tsp_0078",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 388794,
+      "end_sample": 390743,
+      "discarded": false,
+      "created": "2026-11-28T15:53:56"
+    },
+    {
+      "id": "tsp_0079",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 391591,
+      "end_sample": 393334,
+      "discarded": false,
+      "created": "2026-11-28T15:53:57"
+    },
+    {
+      "id": "tsp_0080",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 394837,
+      "end_sample": 396563,
+      "discarded": false,
+      "created": "2026-11-28T15:53:59"
+    },
+    {
+      "id": "tsp_0081",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 397473,
+      "end_sample": 398640,
+      "discarded": false,
+      "created": "2026-11-28T15:54:00"
+    },
+    {
+      "id": "tsp_0082",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 399360,
+      "end_sample": 400512,
+      "discarded": false,
+      "created": "2026-11-28T15:54:01"
+    },
+    {
+      "id": "tsp_0083",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 401424,
+      "end_sample": 402766,
+      "discarded": false,
+      "created": "2026-11-28T15:54:02"
+    },
+    {
+      "id": "tsp_0084",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 403630,
+      "end_sample": 405163,
+      "discarded": false,
+      "created": "2026-11-28T15:54:03"
+    },
+    {
+      "id": "tsp_0085",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 406811,
+      "end_sample": 407946,
+      "discarded": false,
+      "created": "2026-11-28T15:54:05"
+    },
+    {
+      "id": "tsp_0086",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 409273,
+      "end_sample": 411380,
+      "discarded": false,
+      "created": "2026-11-28T15:54:07"
+    },
+    {
+      "id": "tsp_0087",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 412692,
+      "end_sample": 414212,
+      "discarded": false,
+      "created": "2026-11-28T15:54:08"
+    },
+    {
+      "id": "tsp_0088",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 415507,
+      "end_sample": 417024,
+      "discarded": false,
+      "created": "2026-11-28T15:54:09"
+    },
+    {
+      "id": "tsp_0089",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 418880,
+      "end_sample": 419936,
+      "discarded": false,
+      "created": "2026-11-28T15:54:11"
+    },
+    {
+      "id": "tsp_0090",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 420878,
+      "end_sample": 423390,
+      "discarded": false,
+      "created": "2026-11-28T15:54:13"
+    },
+    {
+      "id": "tsp_0091",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 424812,
+      "end_sample": 426443,
+      "discarded": false,
+      "created": "2026-11-28T15:54:14"
+    },
+    {
+      "id": "tsp_0092",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 427261,
+      "end_sample": 428985,
+      "discarded": false,
+      "created": "2026-11-28T15:54:15"
+    },
+    {
+      "id": "tsp_0093",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 430471,
+      "end_sample": 434005,
+      "discarded": true,
+      "created": "2026-11-28T15:54:18"
+    },
+    {
+      "id": "tsp_0094",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 440799,
+      "end_sample": 442508,
+      "discarded": false,
+      "created": "2026-11-28T15:54:22"
+    },
+    {
+      "id": "tsp_0095",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 443565,
+      "end_sample": 445564,
+      "discarded": false,
+      "created": "2026-11-28T15:54:24"
+    },
+    {
+      "id": "tsp_0096",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 446937,
+      "end_sample": 447977,
+      "discarded": false,
+      "created": "2026-11-28T15:54:25"
+    },
+    {
+      "id": "tsp_0097",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 448953,
+      "end_sample": 450422,
+      "discarded": false,
+      "created": "2026-11-28T15:54:26"
+    },
+    {
+      "id": "tsp_0098",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 451479,
+      "end_sample": 453157,
+      "discarded": false,
+      "created": "2026-11-28T15:54:27"
+    },
+    {
+      "id": "tsp_0099",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 454005,
+      "end_sample": 455490,
+      "discarded": false,
+      "created": "2026-11-28T15:54:29"
+    },
+    {
+      "id": "tsp_0100",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 456514,
+      "end_sample": 457249,
+      "discarded": false,
+      "created": "2026-11-28T15:54:29"
+    },
+    {
+      "id": "tsp_0101",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 458112,
+      "end_sample": 459729,
+      "discarded": false,
+      "created": "2026-11-28T15:54:31"
+    },
+    {
+      "id": "tsp_0102",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 460609,
+      "end_sample": 462476,
+      "discarded": false,
+      "created": "2026-11-28T15:54:32"
+    },
+    {
+      "id": "tsp_0103",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 463484,
+      "end_sample": 464939,
+      "discarded": false,
+      "created": "2026-11-28T15:54:33"
+    },
+    {
+      "id": "tsp_0104",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 465674,
+      "end_sample": 467466,
+      "discarded": false,
+      "created": "2026-11-28T15:54:35"
+    },
+    {
+      "id": "tsp_0105",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 468424,
+      "end_sample": 470007,
+      "discarded": false,
+      "created": "2026-11-28T15:54:36"
+    },
+    {
+      "id": "tsp_0106",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 472548,
+      "end_sample": 474340,
+      "discarded": false,
+      "created": "2026-11-28T15:54:38"
+    },
+    {
+      "id": "tsp_0107",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 475124,
+      "end_sample": 476977,
+      "discarded": false,
+      "created": "2026-11-28T15:54:39"
+    },
+    {
+      "id": "tsp_0108",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 478035,
+      "end_sample": 480238,
+      "discarded": false,
+      "created": "2026-11-28T15:54:41"
+    },
+    {
+      "id": "tsp_0109",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 481438,
+      "end_sample": 482812,
+      "discarded": false,
+      "created": "2026-11-28T15:54:42"
+    },
+    {
+      "id": "tsp_0110",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 484347,
+      "end_sample": 486025,
+      "discarded": false,
+      "created": "2026-11-28T15:54:44"
+    },
+    {
+      "id": "tsp_0111",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 486904,
+      "end_sample": 489094,
+      "discarded": false,
+      "created": "2026-11-28T15:54:45"
+    },
+    {
+      "id": "tsp_0112",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 489797,
+      "end_sample": 492244,
+      "discarded": false,
+      "created": "2026-11-28T15:54:47"
+    },
+    {
+      "id": "tsp_0113",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 493011,
+      "end_sample": 494705,
+      "discarded": false,
+      "created": "2026-11-28T15:54:48"
+    },
+    {
+      "id": "tsp_0114",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 497535,
+      "end_sample": 498622,
+      "discarded": false,
+      "created": "2026-11-28T15:54:50"
+    },
+    {
+      "id": "tsp_0115",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 499788,
+      "end_sample": 501372,
+      "discarded": false,
+      "created": "2026-11-28T15:54:52"
+    },
+    {
+      "id": "tsp_0116",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 502412,
+      "end_sample": 504377,
+      "discarded": false,
+      "created": "2026-11-28T15:54:53"
+    },
+    {
+      "id": "tsp_0117",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 505337,
+      "end_sample": 507110,
+      "discarded": false,
+      "created": "2026-11-28T15:54:54"
+    },
+    {
+      "id": "tsp_0118",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 507926,
+      "end_sample": 509669,
+      "discarded": false,
+      "created": "2026-11-28T15:54:56"
+    },
+    {
+      "id": "tsp_0119",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 510707,
+      "end_sample": 512418,
+      "discarded": false,
+      "created": "2026-11-28T15:54:57"
+    },
+    {
+      "id": "tsp_0120",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 514928,
+      "end_sample": 516829,
+      "discarded": false,
+      "created": "2026-11-28T15:54:59"
+    },
+    {
+      "id": "tsp_0121",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 518655,
+      "end_sample": 520395,
+      "discarded": false,
+      "created": "2026-11-28T15:55:01"
+    },
+    {
+      "id": "tsp_0122",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 521642,
+      "end_sample": 523708,
+      "discarded": false,
+      "created": "2026-11-28T15:55:03"
+    },
+    {
+      "id": "tsp_0123",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 524743,
+      "end_sample": 525413,
+      "discarded": false,
+      "created": "2026-11-28T15:55:04"
+    },
+    {
+      "id": "tsp_0124",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 530642,
+      "end_sample": 532768,
+      "discarded": true,
+      "created": "2026-11-28T15:55:07"
+    },
+    {
+      "id": "tsp_0125",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 537179,
+      "end_sample": 538843,
+      "discarded": false,
+      "created": "2026-11-28T15:55:10"
+    },
+    {
+      "id": "tsp_0126",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 539595,
+      "end_sample": 541049,
+      "discarded": false,
+      "created": "2026-11-28T15:55:11"
+    },
+    {
+      "id": "tsp_0127",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 541959,
+      "end_sample": 543878,
+      "discarded": false,
+      "created": "2026-11-28T15:55:13"
+    },
+    {
+      "id": "tsp_0128",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 544805,
+      "end_sample": 546820,
+      "discarded": false,
+      "created": "2026-11-28T15:55:14"
+    },
+    {
+      "id": "tsp_0129",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 548340,
+      "end_sample": 549921,
+      "discarded": false,
+      "created": "2026-11-28T15:55:16"
+    },
+    {
+      "id": "tsp_0130",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 551249,
+      "end_sample": 552654,
+      "discarded": false,
+      "created": "2026-11-28T15:55:17"
+    },
+    {
+      "id": "tsp_0131",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 553774,
+      "end_sample": 555339,
+      "discarded": false,
+      "created": "2026-11-28T15:55:19"
+    },
+    {
+      "id": "tsp_0132",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 557035,
+      "end_sample": 558490,
+      "discarded": false,
+      "created": "2026-11-28T15:55:20"
+    },
+    {
+      "id": "tsp_0133",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 559385,
+      "end_sample": 560808,
+      "discarded": false,
+      "created": "2026-11-28T15:55:21"
+    },
+    {
+      "id": "tsp_0134",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 561829,
+      "end_sample": 562789,
+      "discarded": false,
+      "created": "2026-11-28T15:55:22"
+    },
+    {
+      "id": "tsp_0135",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 563620,
+      "end_sample": 565732,
+      "discarded": false,
+      "created": "2026-11-28T15:55:24"
+    },
+    {
+      "id": "tsp_0136",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 566514,
+      "end_sample": 569151,
+      "discarded": false,
+      "created": "2026-11-28T15:55:25"
+    },
+    {
+      "id": "tsp_0137",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 570208,
+      "end_sample": 572142,
+      "discarded": false,
+      "created": "2026-11-28T15:55:27"
+    },
+    {
+      "id": "tsp_0138",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 572734,
+      "end_sample": 574267,
+      "discarded": false,
+      "created": "2026-11-28T15:55:28"
+    },
+    {
+      "id": "tsp_0139",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 574907,
+      "end_sample": 576649,
+      "discarded": false,
+      "created": "2026-11-28T15:55:29"
+    },
+    {
+      "id": "tsp_0140",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 577258,
+      "end_sample": 579446,
+      "discarded": false,
+      "created": "2026-11-28T15:55:31"
+    },
+    {
+      "id": "tsp_0141",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 580150,
+      "end_sample": 581750,
+      "discarded": false,
+      "created": "2026-11-28T15:55:32"
+    },
+    {
+      "id": "tsp_0142",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 582788,
+      "end_sample": 584419,
+      "discarded": false,
+      "created": "2026-11-28T15:55:33"
+    },
+    {
+      "id": "tsp_0143",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 585425,
+      "end_sample": 587200,
+      "discarded": false,
+      "created": "2026-11-28T15:55:35"
+    },
+    {
+      "id": "tsp_0144",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 588288,
+      "end_sample": 589757,
+      "discarded": false,
+      "created": "2026-11-28T15:55:36"
+    },
+    {
+      "id": "tsp_0145",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 590784,
+      "end_sample": 594314,
+      "discarded": false,
+      "created": "2026-11-28T15:55:38"
+    },
+    {
+      "id": "tsp_0146",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 596679,
+      "end_sample": 599574,
+      "discarded": false,
+      "created": "2026-11-28T15:55:41"
+    },
+    {
+      "id": "tsp_0147",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 602514,
+      "end_sample": 604753,
+      "discarded": false,
+      "created": "2026-11-28T15:55:43"
+    },
+    {
+      "id": "tsp_0148",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 605712,
+      "end_sample": 607007,
+      "discarded": false,
+      "created": "2026-11-28T15:55:44"
+    },
+    {
+      "id": "tsp_0149",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 607859,
+      "end_sample": 609499,
+      "discarded": false,
+      "created": "2026-11-28T15:55:46"
+    },
+    {
+      "id": "tsp_0150",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 610363,
+      "end_sample": 612360,
+      "discarded": false,
+      "created": "2026-11-28T15:55:47"
+    },
+    {
+      "id": "tsp_0151",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 613144,
+      "end_sample": 614712,
+      "discarded": false,
+      "created": "2026-11-28T15:55:48"
+    },
+    {
+      "id": "tsp_0152",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 616119,
+      "end_sample": 617955,
+      "discarded": false,
+      "created": "2026-11-28T15:55:50"
+    },
+    {
+      "id": "tsp_0153",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 618835,
+      "end_sample": 621170,
+      "discarded": false,
+      "created": "2026-11-28T15:55:52"
+    },
+    {
+      "id": "tsp_0154",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 622146,
+      "end_sample": 623550,
+      "discarded": false,
+      "created": "2026-11-28T15:55:53"
+    },
+    {
+      "id": "tsp_0155",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 624878,
+      "end_sample": 626413,
+      "discarded": false,
+      "created": "2026-11-28T15:55:54"
+    },
+    {
+      "id": "tsp_0156",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 627356,
+      "end_sample": 629738,
+      "discarded": false,
+      "created": "2026-11-28T15:55:56"
+    },
+    {
+      "id": "tsp_0157",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 630392,
+      "end_sample": 633095,
+      "discarded": false,
+      "created": "2026-11-28T15:55:57"
+    },
+    {
+      "id": "tsp_0158",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 633862,
+      "end_sample": 636242,
+      "discarded": false,
+      "created": "2026-11-28T15:55:59"
+    },
+    {
+      "id": "tsp_0159",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 637251,
+      "end_sample": 638450,
+      "discarded": false,
+      "created": "2026-11-28T15:56:00"
+    },
+    {
+      "id": "tsp_0160",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 639327,
+      "end_sample": 641726,
+      "discarded": false,
+      "created": "2026-11-28T15:56:02"
+    },
+    {
+      "id": "tsp_0161",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 642574,
+      "end_sample": 644156,
+      "discarded": false,
+      "created": "2026-11-28T15:56:03"
+    },
+    {
+      "id": "tsp_0162",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 644924,
+      "end_sample": 646329,
+      "discarded": false,
+      "created": "2026-11-28T15:56:04"
+    },
+    {
+      "id": "tsp_0163",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 647369,
+      "end_sample": 649462,
+      "discarded": false,
+      "created": "2026-11-28T15:56:06"
+    },
+    {
+      "id": "tsp_0164",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 650294,
+      "end_sample": 652022,
+      "discarded": false,
+      "created": "2026-11-28T15:56:07"
+    },
+    {
+      "id": "tsp_0165",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 652819,
+      "end_sample": 654610,
+      "discarded": false,
+      "created": "2026-11-28T15:56:08"
+    },
+    {
+      "id": "tsp_0166",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 655537,
+      "end_sample": 657136,
+      "discarded": false,
+      "created": "2026-11-28T15:56:10"
+    },
+    {
+      "id": "tsp_0167",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 658303,
+      "end_sample": 660125,
+      "discarded": false,
+      "created": "2026-11-28T15:56:11"
+    },
+    {
+      "id": "tsp_0168",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 661194,
+      "end_sample": 662154,
+      "discarded": false,
+      "created": "2026-11-28T15:56:12"
+    },
+    {
+      "id": "tsp_0169",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 663082,
+      "end_sample": 664888,
+      "discarded": false,
+      "created": "2026-11-28T15:56:13"
+    },
+    {
+      "id": "tsp_0170",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 665863,
+      "end_sample": 667605,
+      "discarded": false,
+      "created": "2026-11-28T15:56:15"
+    },
+    {
+      "id": "tsp_0171",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 668628,
+      "end_sample": 670435,
+      "discarded": false,
+      "created": "2026-11-28T15:56:16"
+    },
+    {
+      "id": "tsp_0172",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 671266,
+      "end_sample": 673408,
+      "discarded": false,
+      "created": "2026-11-28T15:56:18"
+    },
+    {
+      "id": "tsp_0173",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 674308,
+      "end_sample": 676302,
+      "discarded": false,
+      "created": "2026-11-28T15:56:19"
+    },
+    {
+      "id": "tsp_0174",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 677325,
+      "end_sample": 679370,
+      "discarded": false,
+      "created": "2026-11-28T15:56:21"
+    },
+    {
+      "id": "tsp_0175",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 680361,
+      "end_sample": 682328,
+      "discarded": false,
+      "created": "2026-11-28T15:56:22"
+    },
+    {
+      "id": "tsp_0176",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 683416,
+      "end_sample": 685076,
+      "discarded": false,
+      "created": "2026-11-28T15:56:23"
+    },
+    {
+      "id": "tsp_0177",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 686773,
+      "end_sample": 688193,
+      "discarded": false,
+      "created": "2026-11-28T15:56:25"
+    },
+    {
+      "id": "tsp_0178",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 689346,
+      "end_sample": 690368,
+      "discarded": false,
+      "created": "2026-11-28T15:56:26"
+    },
+    {
+      "id": "tsp_0179",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 692093,
+      "end_sample": 693517,
+      "discarded": false,
+      "created": "2026-11-28T15:56:28"
+    },
+    {
+      "id": "tsp_0180",
+      "text": "y",
+      "kind": "char",
+      "start_sample": 695022,
+      "end_sample": 697673,
+      "discarded": false,
+      "created": "2026-11-28T15:56:30"
+    },
+    {
+      "id": "tsp_0181",
+      "text": "a",
+      "kind": "char",
+      "start_sample": 698517,
+      "end_sample": 700389,
+      "discarded": false,
+      "created": "2026-11-28T15:56:31"
+    },
+    {
+      "id": "tsp_0182",
+      "text": "x",
+      "kind": "char",
+      "start_sample": 701237,
+      "end_sample": 703429,
+      "discarded": false,
+      "created": "2026-11-28T15:56:33"
+    },
+    {
+      "id": "tsp_0183",
+      "text": "m",
+      "kind": "char",
+      "start_sample": 704371,
+      "end_sample": 706653,
+      "discarded": false,
+      "created": "2026-11-28T15:56:34"
+    },
+    {
+      "id": "tsp_0184",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 707601,
+      "end_sample": 709582,
+      "discarded": false,
+      "created": "2026-11-28T15:56:36"
+    },
+    {
+      "id": "tsp_0185",
+      "text": "j",
+      "kind": "char",
+      "start_sample": 711181,
+      "end_sample": 712952,
+      "discarded": false,
+      "created": "2026-11-28T15:56:37"
+    },
+    {
+      "id": "tsp_0186",
+      "text": "d",
+      "kind": "char",
+      "start_sample": 713800,
+      "end_sample": 715525,
+      "discarded": false,
+      "created": "2026-11-28T15:56:39"
+    },
+    {
+      "id": "tsp_0187",
+      "text": "g",
+      "kind": "char",
+      "start_sample": 716278,
+      "end_sample": 718229,
+      "discarded": false,
+      "created": "2026-11-28T15:56:40"
+    },
+    {
+      "id": "tsp_0188",
+      "text": "s",
+      "kind": "char",
+      "start_sample": 719045,
+      "end_sample": 720960,
+      "discarded": false,
+      "created": "2026-11-28T15:56:41"
+    },
+    {
+      "id": "tsp_0189",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 721680,
+      "end_sample": 723420,
+      "discarded": false,
+      "created": "2026-11-28T15:56:43"
+    },
+    {
+      "id": "tsp_0190",
+      "text": "k",
+      "kind": "char",
+      "start_sample": 724172,
+      "end_sample": 726519,
+      "discarded": false,
+      "created": "2026-11-28T15:56:44"
+    },
+    {
+      "id": "tsp_0191",
+      "text": "o",
+      "kind": "char",
+      "start_sample": 727319,
+      "end_sample": 728791,
+      "discarded": false,
+      "created": "2026-11-28T15:56:45"
+    },
+    {
+      "id": "tsp_0192",
+      "text": ",",
+      "kind": "char",
+      "start_sample": 729751,
+      "end_sample": 730823,
+      "discarded": true,
+      "created": "2026-11-28T15:56:46",
+      "discard_reason": "no band data (BLE drop)"
+    },
+    {
+      "id": "tsp_0193",
+      "text": "!",
+      "kind": "char",
+      "start_sample": 731590,
+      "end_sample": 733638,
+      "discarded": false,
+      "created": "2026-11-28T15:56:48"
+    },
+    {
+      "id": "tsp_0194",
+      "text": "v",
+      "kind": "char",
+      "start_sample": 734423,
+      "end_sample": 735839,
+      "discarded": false,
+      "created": "2026-11-28T15:56:49"
+    },
+    {
+      "id": "tsp_0195",
+      "text": "p",
+      "kind": "char",
+      "start_sample": 736646,
+      "end_sample": 738300,
+      "discarded": false,
+      "created": "2026-11-28T15:56:50"
+    },
+    {
+      "id": "tsp_0196",
+      "text": "z",
+      "kind": "char",
+      "start_sample": 739723,
+      "end_sample": 741419,
+      "discarded": false,
+      "created": "2026-11-28T15:56:52"
+    },
+    {
+      "id": "tsp_0197",
+      "text": "t",
+      "kind": "char",
+      "start_sample": 742269,
+      "end_sample": 744107,
+      "discarded": false,
+      "created": "2026-11-28T15:56:53"
+    },
+    {
+      "id": "tsp_0198",
+      "text": "b",
+      "kind": "char",
+      "start_sample": 745245,
+      "end_sample": 746859,
+      "discarded": false,
+      "created": "2026-11-28T15:56:54"
+    },
+    {
+      "id": "tsp_0199",
+      "text": "r",
+      "kind": "char",
+      "start_sample": 748085,
+      "end_sample": 750309,
+      "discarded": false,
+      "created": "2026-11-28T15:56:56"
+    },
+    {
+      "id": "tsp_0200",
+      "text": "f",
+      "kind": "char",
+      "start_sample": 751161,
+      "end_sample": 753103,
+      "discarded": false,
+      "created": "2026-11-28T15:56:58"
+    },
+    {
+      "id": "tsp_0201",
+      "text": "i",
+      "kind": "char",
+      "start_sample": 754015,
+      "end_sample": 755375,
+      "discarded": false,
+      "created": "2026-11-28T15:56:59"
+    },
+    {
+      "id": "tsp_0202",
+      "text": " ",
+      "kind": "char",
+      "start_sample": 756543,
+      "end_sample": 757827,
+      "discarded": false,
+      "created": "2026-11-28T15:57:00"
+    },
+    {
+      "id": "tsp_0203",
+      "text": "l",
+      "kind": "char",
+      "start_sample": 758768,
+      "end_sample": 760627,
+      "discarded": false,
+      "created": "2026-11-28T15:57:01"
+    },
+    {
+      "id": "tsp_0204",
+      "text": "q",
+      "kind": "char",
+      "start_sample": 761635,
+      "end_sample": 763219,
+      "discarded": false,
+      "created": "2026-11-28T15:57:03"
+    },
+    {
+      "id": "tsp_0205",
+      "text": "c",
+      "kind": "char",
+      "start_sample": 764040,
+      "end_sample": 765125,
+      "discarded": false,
+      "created": "2026-11-28T15:57:04"
+    },
+    {
+      "id": "tsp_0206",
+      "text": "u",
+      "kind": "char",
+      "start_sample": 766259,
+      "end_sample": 768339,
+      "discarded": false,
+      "created": "2026-11-28T15:57:05"
+    },
+    {
+      "id": "tsp_0207",
+      "text": "n",
+      "kind": "char",
+      "start_sample": 769299,
+      "end_sample": 771068,
+      "discarded": false,
+      "created": "2026-11-28T15:57:07"
+    },
+    {
+      "id": "tsp_0208",
+      "text": "\u2193",
+      "kind": "char",
+      "start_sample": 773244,
+      "end_sample": 774412,
+      "discarded": false,
+      "created": "2026-11-28T15:57:08"
+    },
+    {
+      "id": "tsp_0209",
+      "text": ".",
+      "kind": "char",
+      "start_sample": 775580,
+      "end_sample": 776603,
+      "discarded": false,
+      "created": "2026-11-28T15:57:09"
+    },
+    {
+      "id": "tsp_0210",
+      "text": "\b",
+      "kind": "char",
+      "start_sample": 778010,
+      "end_sample": 779610,
+      "discarded": false,
+      "created": "2026-11-28T15:57:11"
+    },
+    {
+      "id": "tsp_0211",
+      "text": "w",
+      "kind": "char",
+      "start_sample": 780583,
+      "end_sample": 782598,
+      "discarded": false,
+      "created": "2026-11-28T15:57:12"
+    },
+    {
+      "id": "tsp_0212",
+      "text": "e",
+      "kind": "char",
+      "start_sample": 785745,
+      "end_sample": 787433,
+      "discarded": false,
+      "created": "2026-11-28T15:57:15"
+    },
+    {
+      "id": "tsp_0213",
+      "text": "\u2191",
+      "kind": "char",
+      "start_sample": 788665,
+      "end_sample": 789753,
+      "discarded": true,
+      "created": "2026-11-28T15:57:16",
+      "discard_reason": "no band data (BLE drop)"
+    },
+    {
+      "id": "tsp_0214",
+      "text": "\u2192",
+      "kind": "char",
+      "start_sample": 790809,
+      "end_sample": 793273,
+      "discarded": true,
+      "created": "2026-11-28T15:57:18"
+    },
+    {
+      "id": "tsp_0215",
+      "text": "h",
+      "kind": "char",
+      "start_sample": 797961,
+      "end_sample": 800937,
+      "discarded": true,
+      "created": "2026-11-28T15:57:21",
+      "discard_reason": "no band data (BLE drop)"
+    },
+    {
+      "id": "tsp_0216",
+      "text": "\u2190",
+      "kind": "char",
+      "start_sample": 802361,
+      "end_sample": 803513,
+      "discarded": true,
+      "created": "2026-11-28T15:57:23",
+      "discard_reason": "no band data (BLE drop)"
+    }
+  ],
+  "invalid_spans": []
+}
