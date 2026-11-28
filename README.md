@@ -120,6 +120,8 @@ The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/REA
 
 ## Credits
 
-Research summary of Meta's work in [docs/research/meta_semg_research.md](docs/research/meta_semg_research.md).
+A project by [jlcjak](https://github.com/jlcjak), created in [Backplane](https://github.com/BackplaneWorks/Backplane).
+
+Some ideas were taken from Meta's sEMG research ([Nature 2025](https://www.nature.com/articles/s41586-025-09255-w)).
 Human model: Blender Studio "Human Base Meshes" (CC0). KiCad stock libraries. Meta's datasets referenced here are
 CC BY-NC 4.0.
