@@ -118,16 +118,6 @@ The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/REA
 | `.archive/` | older rev C work (a dot-folder, so Backplane's project list skips it): the rev C1 housing and its build guide, the rev C layout scripts |
 | `tools/` | the small Python KiCad schematic generator used for every schematic |
 
-## Status and next steps
-
-- [x] Rev C schematic, main board (DRC 0), flex (DRC 0), mechanics, fit checks on 145/160/180 mm wrists
-- [x] Firmware builds and links for the nRF52832 (Zephyr 4.4.2, 0 warnings, 30 % flash / 94 % RAM); host recorder and analysis pipeline tested on synthetic data
-- [x] Pre-order review and rework: analog coupling/noise ([analog_preorder_review.md](docs/review/analog_preorder_review.md)), on-wrist antenna FDTD simulation ([antenna_sim.md](docs/science/antenna_sim.md)), manufacturing and pick-and-place check against the fab's own footprints ([manufacturing_preorder.md](docs/review/manufacturing_preorder.md)), layout owner's review ([sol_preorder_review.md](docs/review/sol_preorder_review.md)), assembly walk-through ([assembly.md](docs/build/assembly.md))
-- [x] Housing rev C2 printed and worn (2026-11-28)
-- [ ] Build two boards; bench gates: shorted-input noise, mains residual, radio-on noise, bias-loop stability
-- [ ] Antenna tuning (π network on the board), BLE throughput on a real link
-- [ ] First week of recordings with the protocol in `docs/science/data_and_models.md`
-
 ## Credits
 
 Research summary of Meta's work in [docs/research/meta_semg_research.md](docs/research/meta_semg_research.md).
