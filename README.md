@@ -84,9 +84,7 @@ and how it is rendered are in [docs/renders.md](docs/renders.md).
 
 The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/README.md).
 
-## The science, checked before building
-
-Four independent reviews and simulations went into this design:
+## The science
 
 - **Signal chain** ([docs/science/signal_chain.md](docs/science/signal_chain.md)): noise budget, dry-contact
   impedance, mains pickup, sampling and BLE throughput, with pass/fail bench gates.
