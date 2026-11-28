@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Neurband Demo Studio</title>
+<style>
+  :root {
+    --bg: #0b0f17; --card: #121826; --card2: #182032; --border: #243047;
+    --fg: #e5edf7; --muted: #8a9bb8; --accent: #38bdf8; --ok: #22c55e;
+    --warn: #f59e0b; --err: #ef4444; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--card); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: .3px; display: flex; align-items: center; gap: 7px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.rec { background: var(--err); box-shadow: 0 0 10px var(--err); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .pill {
+    padding: 3px 9px; border-radius: 999px; font: 600 11px var(--mono);
+    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.ok { color: var(--ok); border-color: #1e462f; }
+  .pill.rec { color: #fff; background: var(--err); border-color: var(--err); }
+  .pill.live { color: var(--accent); border-color: #1e4060; }
+  select, input[type="text"], button {
+    background: var(--card2); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font: inherit; outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  button { cursor: pointer; font-weight: 600; transition: .12s background, .12s border-color; }
+  button:hover { border-color: #3b5278; background: #1e2940; }
+  button.primary { background: #0c4a6e; border-color: #0284c7; color: #e0f2fe; }
+  button.primary:hover { background: #075985; }
+  button.rec { background: #7f1d1d; border-color: #dc2626; color: #fee2e2; padding: 7px 14px; }
+  button.rec:hover { background: #991b1b; }
+  button.rec.active { background: var(--err); color: #fff; box-shadow: 0 0 16px rgba(239,68,68,.45); }
+  button.sm { padding: 3px 8px; font-size: 11.5px; }
+  .spacer { flex: 1; }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px;
+    padding: 12px; min-height: 0; overflow: hidden;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .card.grow { flex: 1; }
+  .ctitle {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted);
+  }
+  .cam-wrap {
+    flex: 1; background: #05070c; border-radius: 8px; border: 1px solid var(--border);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 220px;
+  }
+  .cam-wrap img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .cam-wrap img.show { display: block; }
+  .cam-empty { color: var(--muted); text-align: center; padding: 20px; font-size: 12.5px; }
+  .cam-overlay {
+    position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; pointer-events: none;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+
+  .pad {
+    width: 100%; flex: 1; min-height: 110px; resize: none;
+    background: #070b12; color: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font: 600 22px/1.4 var(--mono); outline: none;
+  }
+  .bar-wrap { height: 7px; background: #090d16; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 40ms linear; }
+  .probs { display: flex; flex-direction: column; gap: 4px; }
+  .prob { display: grid; grid-template-columns: 88px 1fr 42px; align-items: center; gap: 8px; font: 12px var(--mono); }
+  .prob .pb { height: 8px; background: #090d16; border-radius: 4px; overflow: hidden; }
+  .prob .pb div { height: 100%; background: #475569; }
+  .prob.top .pb div { background: var(--accent); }
+  .prob.top { color: #fff; font-weight: 700; }
+
+  .emg-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 56px; align-items: end; }
+  .emg-ch { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+  .emg-ch .b { width: 100%; background: #1e293b; border-radius: 4px; height: 38px; display: flex; align-items: flex-end; overflow: hidden; }
+  .emg-ch .b div { width: 100%; height: 4%; background: var(--ok); transition: height 60ms linear; }
+  .emg-ch span { font: 10px var(--mono); color: var(--muted); }
+
+  .tune-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 11.5px; }
+  .tune-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tune-item input[type="range"] { width: 80px; }
+
+  .takes { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; max-height: 170px; }
+  .take {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
+    display: flex; flex-direction: column; gap: 3px; font-size: 11.5px;
+  }
+  .take .th { display: flex; justify-content: space-between; font-family: var(--mono); font-weight: 700; }
+  .take .tt { color: var(--accent); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .take .tf { color: var(--muted); font-size: 10.5px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="stDot" class="dot"></span> Neurband Demo Studio</div>
+  <span id="bandPill" class="pill">BAND: —</span>
+  <span id="contactPill" class="pill">CONTACT: —</span>
+  <select id="modelSel" style="max-width:290px"><option value="">Loading models…</option></select>
+  <button id="infBtn" class="primary">▶ Start Live Typing</button>
+  <div class="spacer"></div>
+  <span id="recTimer" class="pill" hidden>REC 00:00.0</span>
+  <button id="recBtn" class="rec">● Record Demo Take</button>
+</header>
+
+<main>
+  <!-- Left: Phone Camera + Live EMG/IMU -->
+  <div class="col">
+    <div class="card grow">
+      <div class="ctitle">
+        <span>Phone Camera Feed (scrcpy)</span>
+        <div class="row">
+          <span id="camPill" class="pill">STOPPED</span>
+          <button id="camBtn" class="primary sm">▶ Start Camera</button>
+        </div>
+      </div>
+      <div class="row">
+        <input id="scrcpyArgs" type="text" style="flex:1;font-family:var(--mono);font-size:11.5px"
+               value="--video-source=camera --camera-facing=back --camera-size=1920x1080 --no-audio --orientation=180" />
+      </div>
+      <div class="cam-wrap">
+        <img id="camImg" alt="Phone camera preview" />
+        <div id="camEmpty" class="cam-empty">
+          Click <b>▶ Start Camera</b> to connect your phone via <code>scrcpy</code>.<br/>
+          Preview runs continuously — clicking <b>● Record Demo Take</b> captures synchronized 1080p MP4 + raw band NPZ + 50 Hz model outputs.
+        </div>
+        <div class="cam-overlay">
+          <span id="camFpsPill" class="pill" hidden>0 fps</span>
+          <span id="camRecBadge" class="pill rec" hidden>● REC</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">
+        <span>Live 8-Ch EMG RMS &amp; Contact</span>
+        <span id="imuMeta" style="font-family:var(--mono);font-weight:500">IMU: —</span>
+      </div>
+      <div id="emgBars" class="emg-bars"></div>
+    </div>
+  </div>
+
+  <!-- Right: Live Typing Output + Top-5 + Decoder + Saved Takes -->
+  <div class="col">
+    <div class="card grow">
+      <div class="ctitle">
+        <span>Live Typed Output</span>
+        <div class="row">
+          <span id="actPill" style="font-family:var(--mono);color:var(--accent)"></span>
+          <button id="copyBtn" class="sm">Copy</button>
+          <button id="clearBtn" class="sm">Clear</button>
+        </div>
+      </div>
+      <textarea id="pad" class="pad" placeholder="scribble on your desk using your index finger"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">
+        <span>Live CTC Stroke &amp; Top-5</span>
+        <span id="strokeVal" style="font-family:var(--mono)">—</span>
+      </div>
+      <div class="bar-wrap"><div id="strokeBar" class="bar-fill"></div></div>
+      <div id="top5" class="probs"><span style="color:var(--muted);font-size:11.5px">Start Live Typing to see live 50 Hz probabilities.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><span>Decoder Quick Controls</span></div>
+      <div class="tune-grid">
+        <label class="tune-item"><span>Peak-Commit</span><input id="dPeak" type="checkbox" checked /></label>
+        <label class="tune-item"><span>Min prob <b id="dProbV">0.45</b></span><input id="dProb" type="range" min="0.15" max="0.90" step="0.05" value="0.45" /></label>
+        <label class="tune-item"><span>Blank reset <b id="dBrfV">2</b></span><input id="dBrf" type="range" min="1" max="8" step="1" value="2" /></label>
+        <label class="tune-item"><span>LM weight <b id="dLmV">0.20</b></span><input id="dLm" type="range" min="0.0" max="1.0" step="0.05" value="0.20" /></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">
+        <span>Saved Demo Takes (data/demos/)</span>
+        <span id="takesCount" style="font-family:var(--mono)">0</span>
+      </div>
+      <div id="takes" class="takes"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { status: null, ws: null, recStartMs: 0, recTick: null };
+const SCROLL_LABELS = { "←": "← SCROLL LEFT", "→": "→ SCROLL RIGHT", "↑": "↑ SCROLL UP", "↓": "↓ SCROLL DOWN" };
+function tokLabel(t) { return t === " " ? "SPACE" : t === "\b" ? "⌫ BKSP" : (SCROLL_LABELS[t] || t); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+// Build 8 EMG bars
+$("emgBars").innerHTML = Array.from({ length: 8 }, (_, i) =>
+  `<div class="emg-ch"><div class="b"><div id="eb${i}"></div></div><span id="el${i}">P${i+1}</span></div>`
+).join("");
+
+async function api(method, url, body) {
+  const r = await fetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return r.json();
+}
+
+async function refreshModels() {
+  try {
+    const d = await api("GET", "/api/live/typing/models");
+    const ms = d.models || [];
+    $("modelSel").innerHTML = ms.length ? ms.map((m) => {
+      const tag = m.preset === "band" ? ` [BAND ${m.int8_kb || 39}KB]` : "";
+      const cer = m.val_cer != null ? ` CER ${(m.val_cer * 100).toFixed(1)}%` : "";
+      return `<option value="${esc(m.model_id)}" ${m.active ? "selected" : ""}>${esc(m.model_id)}${tag}${cer}</option>`;
+    }).join("") : `<option value="">(no models)</option>`;
+  } catch {}
+}
+
+function updateCameraUI(cam) {
+  if (!cam) return;
+  const run = !!cam.running;
+  const live = cam.status === "live";
+  $("camBtn").textContent = run ? "■ Stop Camera" : "▶ Start Camera";
+  $("camBtn").classList.toggle("rec", run);
+  $("camBtn").classList.toggle("primary", !run);
+  $("camPill").textContent = cam.error ? `ERR: ${cam.error.slice(0, 36)}` : (cam.status || "stopped").toUpperCase();
+  $("camPill").className = "pill" + (live ? " ok" : cam.error ? " rec" : "");
+  $("camFpsPill").hidden = !live;
+  $("camFpsPill").textContent = `${cam.fps || 0} fps`;
+  const img = $("camImg");
+  if (run) {
+    if (!img.dataset.on) {
+      img.src = `/api/camera.mjpeg?t=${Date.now()}`;
+      img.dataset.on = "1";
+    }
+    img.classList.add("show");
+    $("camEmpty").hidden = true;
+  } else {
+    img.removeAttribute("src");
+    delete img.dataset.on;
+    img.classList.remove("show");
+    $("camEmpty").hidden = false;
+  }
+}
+
+function renderTakes(takes) {
+  const arr = takes || [];
+  $("takesCount").textContent = String(arr.length);
+  $("takes").innerHTML = arr.length ? arr.map((t) => `
+    <div class="take">
+      <div class="th"><span>${esc(t.take_id)}</span><span>${t.duration_s ?? "?"}s · ${t.video_frames ?? 0}f (${t.video_fps_actual ?? 0}fps)</span></div>
+      ${t.final_text ? `<div class="tt">"${esc(t.final_text)}"</div>` : ""}
+      <div class="tf">${(t.files || []).map((f) => `${f.name} (${f.mb}MB)`).join(" · ")}</div>
+    </div>
+  `).join("") : `<div style="color:var(--muted);font-size:11.5px;padding:4px">No demo takes recorded yet.</div>`;
+}
+
+function syncStudio(st) {
+  S.status = st;
+  const conn = !!st.live_connected;
+  const ble = (st.live_state && st.live_state.ble_state) || "disconnected";
+  $("stDot").className = "dot" + (st.recording ? " rec" : conn ? " ok" : "");
+  $("bandPill").textContent = conn ? `BAND: ${ble.toUpperCase()}` : "LIVE APP OFFLINE";
+  $("bandPill").className = "pill" + (ble === "streaming" ? " ok" : "");
+
+  const ts = st.typing_status || {};
+  const en = !!ts.enabled;
+  $("infBtn").textContent = en ? "■ Stop Live Typing" : "▶ Start Live Typing";
+  $("infBtn").classList.toggle("rec", en);
+  $("infBtn").classList.toggle("primary", !en);
+
+  const cfg = ts.decoder_config || {};
+  if (cfg.peak_commit !== undefined) $("dPeak").checked = !!cfg.peak_commit;
+  if (cfg.min_prob !== undefined) { $("dProb").value = cfg.min_prob; $("dProbV").textContent = Number(cfg.min_prob).toFixed(2); }
+  if (cfg.blank_reset_frames !== undefined) { $("dBrf").value = cfg.blank_reset_frames; $("dBrfV").textContent = cfg.blank_reset_frames; }
+  if (cfg.lm_weight !== undefined) { $("dLm").value = cfg.lm_weight; $("dLmV").textContent = Number(cfg.lm_weight).toFixed(2); }
+
+  if (st.typed_text !== undefined && document.activeElement !== $("pad")) {
+    $("pad").value = st.typed_text;
+    $("pad").scrollTop = $("pad").scrollHeight;
+  }
+
+  const rec = !!st.recording;
+  $("recBtn").textContent = rec ? "■ Stop & Save Take" : "● Record Demo Take";
+  $("recBtn").classList.toggle("active", rec);
+  $("recTimer").hidden = !rec;
+  $("camRecBadge").hidden = !rec;
+  if (rec && !S.recTick) {
+    S.recStartMs = Date.now() - (st.take_elapsed_s || 0) * 1000;
+    S.recTick = setInterval(() => {
+      const s = (Date.now() - S.recStartMs) / 1000;
+      const m = Math.floor(s / 60), r = (s % 60).toFixed(1).padStart(4, "0");
+      $("recTimer").textContent = `REC ${String(m).padStart(2, "0")}:${r}`;
+      $("recTimer").className = "pill rec";
+    }, 100);
+  } else if (!rec && S.recTick) {
+    clearInterval(S.recTick);
+    S.recTick = null;
+  }
+
+  updateCameraUI(st.camera);
+  renderTakes(st.takes);
+}
+
+function renderFrames(frames, typedText) {
+  if (typedText !== undefined) {
+    $("pad").value = typedText;
+    $("pad").scrollTop = $("pad").scrollHeight;
+  }
+  const f = frames && frames[frames.length - 1];
+  if (!f) return;
+  for (const fr of frames) {
+    if (fr.emitted && SCROLL_LABELS[fr.emitted]) {
+      $("actPill").textContent = SCROLL_LABELS[fr.emitted];
+      setTimeout(() => { $("actPill").textContent = ""; }, 1000);
+    }
+  }
+  const pct = Math.round((1 - (f.blank_prob || 0)) * 100);
+  $("strokeBar").style.width = `${pct}%`;
+  $("strokeVal").textContent = `${pct}% stroke · ${f.emg_uv} µV`;
+  $("top5").innerHTML = (f.top5 || []).map(([tok, p], i) => `
+    <div class="prob ${i === 0 ? "top" : ""}">
+      <span>${esc(tokLabel(tok))}</span>
+      <div class="pb"><div style="width:${(p * 100).toFixed(1)}%"></div></div>
+      <span>${(p * 100).toFixed(0)}%</span>
+    </div>
+  `).join("");
+}
+
+function renderTelemetry(d) {
+  if (!d) return;
+  const ct = d.contact;
+  if (ct && ct.pods) {
+    $("contactPill").textContent = `CONTACT: ${(ct.overall || "—").toUpperCase()}`;
+    $("contactPill").className = "pill" + (ct.overall === "good" ? " ok" : ct.overall === "open" ? " rec" : "");
+    for (let i = 0; i < 8; i++) {
+      const p = ct.pods[i];
+      if (!p) continue;
+      const rms = Number(p.rms_uv || d.rms_uv?.[i] || 0);
+      const h = Math.min(100, Math.max(5, Math.round((Math.log1p(rms) / Math.log1p(400)) * 100)));
+      const b = $("eb" + i);
+      if (b) {
+        b.style.height = `${h}%`;
+        b.style.background = p.status === "open" ? "var(--err)" : p.status === "poor" ? "var(--warn)" : "var(--ok)";
+      }
+    }
+  }
+  if (d.imu_latest && d.imu_latest.length >= 6) {
+    const [ax, ay, az, gx, gy, gz] = d.imu_latest;
+    $("imuMeta").textContent = `ACC ${ax.toFixed(2)}, ${ay.toFixed(2)}, ${az.toFixed(2)} g · GYRO ${gx.toFixed(0)}, ${gy.toFixed(0)}, ${gz.toFixed(0)} dps`;
+  }
+}
+
+// Controls
+$("camBtn").onclick = async () => {
+  const run = S.status && S.status.camera && S.status.camera.running;
+  if (run) await api("POST", "/api/camera/stop");
+  else await api("POST", "/api/camera/start", { args: $("scrcpyArgs").value.trim() });
+};
+$("recBtn").onclick = async () => {
+  const rec = S.status && S.status.recording;
+  if (rec) await api("POST", "/api/take/stop");
+  else await api("POST", "/api/take/start", { clear_text: true });
+};
+$("infBtn").onclick = async () => {
+  const en = S.status && S.status.typing_status && S.status.typing_status.enabled;
+  await api("POST", "/api/live/typing/inference", { enabled: !en });
+};
+$("modelSel").onchange = async (e) => {
+  if (e.target.value) await api("POST", `/api/live/typing/models/${encodeURIComponent(e.target.value)}/load`);
+};
+$("clearBtn").onclick = () => api("POST", "/api/text/clear");
+$("copyBtn").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("pad").value);
+$("pad").oninput = (e) => {
+  if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ action: "set_text", text: e.target.value }));
+};
+
+function patchDec(obj) { api("POST", "/api/live/typing/decoder", obj); }
+$("dPeak").onchange = (e) => patchDec({ peak_commit: e.target.checked });
+$("dProb").oninput = (e) => { $("dProbV").textContent = Number(e.target.value).toFixed(2); patchDec({ min_prob: Number(e.target.value) }); };
+$("dBrf").oninput = (e) => { $("dBrfV").textContent = e.target.value; patchDec({ blank_reset_frames: Number(e.target.value) }); };
+$("dLm").oninput = (e) => { $("dLmV").textContent = Number(e.target.value).toFixed(2); patchDec({ lm_weight: Number(e.target.value) }); };
+
+// Poll camera FPS/status lightly while running
+setInterval(async () => {
+  if (S.status && S.status.camera && S.status.camera.running) {
+    const st = await api("GET", "/api/status");
+    updateCameraUI(st.camera);
+  }
+}, 1500);
+
+function connectWS() {
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(`${proto}//${location.host}/ws`);
+  S.ws = ws;
+  ws.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    if (d.type === "studio_status") { syncStudio(d); refreshModels(); }
+    else if (d.type === "live_state" && S.status) { S.status.live_state = d.state; syncStudio(S.status); }
+    else if (d.type === "typing_status" && S.status) { S.status.typing_status = d.status; syncStudio(S.status); refreshModels(); }
+    else if (d.type === "typing_frames") renderFrames(d.frames, d.typed_text);
+    else if (d.type === "typing_emit") { $("pad").value = d.typed_text || ""; }
+    else if (d.type === "text_cleared") { $("pad").value = ""; }
+    else if (d.type === "telemetry") renderTelemetry(d.data);
+    else if (d.type === "live_disconnected" && S.status) { S.status.live_connected = false; syncStudio(S.status); }
+  };
+  ws.onclose = () => setTimeout(connectWS, 1500);
+}
+connectWS();
+</script>
+</body>
+</html>

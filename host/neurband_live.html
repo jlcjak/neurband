@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>neurband — live EMG &amp; typing (CTC)</title>
+<link rel="stylesheet" href="/static/app.css?v=20261128h" />
+</head>
+<body>
+<div class="app">
+  <!-- ================================================================ persistent header -->
+  <header class="topbar">
+    <div class="brand">
+      <span id="dot" class="dot"></span>
+      <h1>neurband</h1>
+      <span id="badge" class="badge-state off" title="">OFFLINE</span>
+      <span id="addr" class="addr"></span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="live" class="tab">Live Stream</button>
+      <button data-view="typing" class="tab">Typing (CTC)</button>
+    </nav>
+    <div class="pills">
+      <span class="pill" id="pBat" title="Battery">BAT <b>—</b></span>
+      <span class="pill" id="pChg" hidden title="Charger connected: the AFE is interlocked off while charging">⚡ CHARGING</span>
+      <span class="pill" id="pLink" title="BLE PHY / data length / connection interval">BLE <b>—</b></span>
+      <span class="pill" id="pRssi" title="RSSI at scan time">RSSI <b>—</b></span>
+      <span class="pill" id="pRate">RATE <b>—</b></span>
+      <span class="pill" id="pGaps" title="Samples missing since stream start">GAPS <b>0</b></span>
+      <span class="pill" id="pFw">FW <b>—</b></span>
+      <span class="pill" id="pInf" hidden title="Live inference running">INFER <b>ON</b></span>
+    </div>
+    <div class="actions">
+      <button id="btnWake" class="wake" title="Scan & connect if needed, wake the AFE, apply settings and start streaming">⚡ Wake</button>
+      <button id="btnConnect" title="Connect / disconnect BLE without waking the AFE (inspect battery & status)">Connect</button>
+      <button id="btnStream" title="Start / stop streaming">▶ Start</button>
+      <button id="btnRec" class="rec" title="Record a plain .npz to recordings/">● Record</button>
+      <button id="btnSleep" class="danger" title="Power down AFE/IMU and drop the link: ~50 µA BLE-wakeable standby">Sleep</button>
+    </div>
+  </header>
+
+  <!-- ================================================================ 1. live stream -->
+  <section class="view" id="view-live">
+    <div class="controls">
+      <div class="ctrl"><label>Mode</label>
+        <select id="selMode">
+          <option value="normal">Normal (Electrodes)</option>
+          <option value="short">Shorted (Noise)</option>
+          <option value="test">Internal Test</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>Gain</label>
+        <select id="selGain">
+          <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
+          <option value="6" selected>6×</option><option value="8">8×</option><option value="12">12×</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>Filter</label>
+        <select id="selFilter">
+          <option value="emg" selected>EMG 20–450 Hz</option>
+          <option value="hp20">HP 20 Hz</option>
+          <option value="ac">AC (1 Hz HP)</option>
+          <option value="raw">Raw (DC)</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>Notch</label>
+        <select id="selNotch"><option value="50" selected>50 Hz</option><option value="60">60 Hz</option><option value="0">Off</option></select>
+      </div>
+      <div class="ctrl"><label>Window</label>
+        <select id="selWin"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select>
+      </div>
+      <div class="ctrl"><label>Scale</label>
+        <select id="selScale">
+          <option value="25">±25 µV</option><option value="50">±50 µV</option><option value="100">±100 µV</option>
+          <option value="200" selected>±200 µV</option><option value="500">±500 µV</option><option value="1000">±1 mV</option>
+          <option value="2000">±2 mV</option><option value="5000">±5 mV</option><option value="20000">±20 mV</option>
+          <option value="shared">Auto (Shared)</option><option value="auto">Auto (Per-Ch)</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>Lead-Off</label>
+        <select id="selLoff"><option value="off" selected>Off</option><option value="on">On (6 nA)</option></select>
+      </div>
+      <div class="ctrl"><label>RLD</label>
+        <select id="selRld"><option value="0x0f" selected>Ch 1–4</option><option value="0xff">All 8</option><option value="0x00">Mid-Supply</option></select>
+      </div>
+      <div class="ctrl"><label>Pods</label><div class="pod-toggles" id="podToggles"></div></div>
+      <div class="ctrl"><label>Focus</label>
+        <select id="selFocus" title="Spotlight one channel (or click a channel; Esc clears)">
+          <option value="-1" selected>Off</option>
+          <option value="0">Pod 1</option><option value="1">Pod 2</option><option value="2">Pod 3</option><option value="3">Pod 4</option>
+          <option value="4">Pod 5</option><option value="5">Pod 6</option><option value="6">Pod 7</option><option value="7">Pod 8</option>
+        </select>
+      </div>
+      <button id="btnLayout" title="Toggle strips vs 2-column grid">2×4 Grid</button>
+      <button id="btnSidebar" class="active-btn">Panels</button>
+      <button id="btnPause" title="Freeze the oscilloscope (data keeps flowing to capture & inference)">Pause</button>
+      <span class="ctrl-sep"></span>
+      <div class="ctrl"><label>Replay</label>
+        <select id="selReplay" title="Loop a recording or saved session through the full pipeline (band must be disconnected)"><option value="">— file —</option></select>
+        <button id="btnReplay" title="Start / stop replay">▶</button>
+      </div>
+    </div>
+    <div class="live-main">
+      <div id="channels" class="channels"></div>
+      <aside id="sidebar" class="live-side">
+        <div class="side-card">
+          <div class="side-title"><span>Wrist Pod Activity</span><span id="ringMax" class="muted">—</span></div>
+          <canvas id="cRing" class="side-canvas h-ring"></canvas>
+        </div>
+        <div class="side-card">
+          <div class="side-title"><span>Spectrum 0–500 Hz</span><span class="muted">µV/√Hz</span></div>
+          <canvas id="cFft" class="side-canvas h-fft"></canvas>
+        </div>
+        <div class="side-card">
+          <div class="side-title"><span>IMU Accel</span>
+            <span class="axis-legend"><i class="ax-x">X</i><i class="ax-y">Y</i><i class="ax-z">Z</i></span>
+            <span id="imuG" class="muted">—</span></div>
+          <canvas id="cAcc" class="side-canvas h-imu"></canvas>
+        </div>
+        <div class="side-card">
+          <div class="side-title"><span>IMU Gyro</span>
+            <span class="axis-legend"><i class="ax-x">X</i><i class="ax-y">Y</i><i class="ax-z">Z</i></span>
+            <span id="imuW" class="muted">—</span></div>
+          <canvas id="cGyr" class="side-canvas h-imu"></canvas>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================================================================ 2. Typing (CTC) -->
+  <section class="view" id="view-typing" hidden>
+    <div class="sb-bar">
+      <div class="sb-grp">
+        <button id="tySubCap" class="on">1. Capture &amp; Train</button>
+        <button id="tySubLive">2. Live Typing Notepad</button>
+      </div>
+      <div class="sb-grp">
+        <label class="muted" style="font-size:11.5px">Model</label>
+        <select id="tyModelSel"><option value="">(no typing CTC model yet)</option></select>
+        <button id="tyInfBtn">▶ Start Live Typing</button>
+      </div>
+      <div class="contact-row" style="margin-left:auto">
+        <span>Contact</span>
+        <span class="cdots" id="tyContactDots"></span>
+        <b id="tyContactOverall">—</b>
+      </div>
+      <span id="tyBadge" class="i2-badge">IDLE</span>
+    </div>
+    <div class="contact-strip" id="tyContactStrip" style="margin:8px 10px 0 10px" hidden></div>
+
+    <!-- 5A. Capture & Train pane -->
+    <div id="tyPaneCap" class="ty-split">
+      <div class="ty-main">
+        <div class="card">
+          <div class="ty-cap-bar">
+            <select id="tyCapMode">
+              <option value="char">Isolated Letters (Random Balanced · Hold Space)</option>
+              <option value="word">Continuous Words (Real Transitions · Hold Space)</option>
+            </select>
+            <input id="tyDonning" type="text" value="donning_1" placeholder="donning_1" style="width:110px" title="Change donning tag each time you re-put the band on" />
+            <input id="tyNotes" type="text" placeholder="notes (optional)" style="flex:1;min-width:100px" />
+            <button id="tyCapBtn" class="rec">● Start Typing Capture</button>
+          </div>
+          <div class="ty-cap-meta">
+            <span id="tyCapStats" class="muted">Not recording — click Start Typing Capture</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label class="muted" style="font-size:11px">Goal/char</label>
+              <select id="tyTargetSel" style="padding:2px 6px;font-size:11.5px">
+                <option value="20">20 (quick test)</option>
+                <option value="50">50 (usable)</option>
+                <option value="100" selected>100 (strong)</option>
+              </select>
+              <button id="tyUndo" class="small-btn" title="Discard last rep (Backspace / Z)">↶ Undo</button>
+              <button id="tySkip" class="small-btn" title="Skip to next prompt (→ / Tab)">Skip →</button>
+            </div>
+          </div>
+          <div id="tyCustomBar" class="ty-cap-bar" style="margin-top:6px" hidden>
+            <input id="tyCustomWord" type="text" placeholder="Custom word / phrase to drill (use ; for multiple, e.g. typing; quick)" spellcheck="false" style="flex:1;min-width:160px" />
+            <button id="tyCustomSet" class="small-btn">Use</button>
+            <button id="tyCustomClear" class="small-btn" title="Return to random word bank" hidden>✕ Bank</button>
+          </div>
+          <div id="tyPromptBox" class="ty-prompt">
+            <div class="ty-prompt-k">HOLD <kbd>Space</kbd> WHILE SCRIBBLING</div>
+            <div id="tyPromptChar" class="ty-prompt-char">a</div>
+            <div id="tyPromptHint" class="muted">scribble lowercase · 0 / 100 total reps</div>
+          </div>
+        </div>
+        <div class="card grow-card">
+          <div class="card-title"><span>35-Token Progress (shuffled every round · click any tile to practice)</span><span id="tyProgress" class="muted">0 / 3500</span></div>
+          <div id="tyGrid" class="ty-grid"></div>
+        </div>
+      </div>
+
+      <aside class="ty-side">
+        <div class="card">
+          <div class="card-title"><span>Saved Typing Sessions</span></div>
+          <div id="tySessList" class="ty-sess-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Train Streaming CTC Model (GPU)</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+            <div style="display:flex;gap:6px">
+              <input id="tyModelName" type="text" placeholder="model name (auto)" style="flex:1" />
+              <input id="tyEpochs" type="number" value="75" min="5" max="300" style="width:68px" title="Epochs" />
+            </div>
+            <select id="tyTrainTarget" title="Which model size(s) to train">
+              <option value="both" selected>Train PC (147K) + Band nRF52 (39KB) [2-GPU parallel]</option>
+              <option value="pc">Train PC only (147K · 120ms lookahead)</option>
+              <option value="band">Train Band nRF52 only (39KB int8 · 120ms lookahead)</option>
+            </select>
+            <button id="tyTrainBtn" class="wake" style="width:100%">⚡ Train CTC on Selected Sessions</button>
+            <div class="ty-prog-wrap"><div id="tyTrainBar" class="ty-prog-bar"></div></div>
+            <div id="tyTrainTxt" class="muted" style="font-family:var(--mono);font-size:11px;line-height:1.4">Idle — collect ~20–100 reps/char across donnings, then train on GPU.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5B. Live Typing Notepad pane -->
+    <div id="tyPaneLive" class="ty-split" hidden>
+      <div class="ty-main">
+        <div class="card grow-card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="card-title">
+            <span>Live Typed Output</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="tyActionPill" class="muted" style="font-family:var(--mono);font-size:11px"></span>
+              <button id="tyCopyPad" class="small-btn">Copy</button>
+              <button id="tyClearPad" class="small-btn">Clear</button>
+            </div>
+          </div>
+          <textarea id="tyPad" class="ty-pad" placeholder="scribble on your desk using your index finger"></textarea>
+        </div>
+      </div>
+      <aside class="ty-side">
+        <div class="card">
+          <div class="card-title"><span>Live CTC Stroke &amp; Top-5</span><span id="tyBlankVal" class="muted">—</span></div>
+          <div class="ty-prog-wrap" style="margin-bottom:8px"><div id="tyBlankBar" class="ty-prog-bar"></div></div>
+          <div id="tyTop5" class="probs"><span class="muted" style="font-size:11.5px">Start Live Typing with a trained CTC model to see live probabilities.</span></div>
+        </div>
+        <div class="card grow-card" style="overflow-y:auto">
+          <div class="card-title"><span>Streaming Decoder &amp; LM</span></div>
+          <div id="tyDecTune"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+<div id="toasts" class="toasts"></div>
+
+<script src="/static/core.js?v=20261128p"></script>
+<script src="/static/live.js?v=20261128h"></script>
+<script src="/static/typing.js?v=20261128o"></script>
+</body>
+</html>

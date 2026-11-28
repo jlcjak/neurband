@@ -6,7 +6,8 @@ from first principles to record data good enough to train gesture models, and ch
 
 **Current version (Nov 2026): rev C boards + housing rev C2**, a two-piece printed case and six pods with
 printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print files](mech/rev_c2/to_print/)** ·
-[Housing notes](mech/rev_c2/README.md) · [Parts to buy](docs/build/sourcing.md) · [Firmware](docs/firmware_c.md)
+[Housing notes](mech/rev_c2/README.md) · [Parts to buy](docs/build/sourcing.md) · [Firmware](docs/firmware_c.md) ·
+**[How to train and use](docs/typing_ml.md)**
 
 ![neurband on the wrist](mech/rev_c2/renders/band_assembly.iso.png)
 
@@ -109,7 +110,7 @@ The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/REA
 | `boards/neurband_c_flex/` | electrode flex: schematic + parametric PCB generator |
 | `mech/rev_c2/` | FreeCAD scripts and STEP for the two-piece case, spring-wing pods, bonding tray and fit checks  |
 | `firmware_c/` | nRF52832 Zephyr firmware |
-| `host/` | BLE recorder and packet tests |
+| `host/` | live EMG+IMU web app (`neurband_live.py`), CTC typing ML stack (`host/ml/`), BLE recorder, and demo studio |
 | `analysis/` | quality gates, features, baseline models, collection prompts, Meta dataset reader |
 | `sim/` | ngspice AFE simulations and the forearm EMG forward model |
 | `render/` | Blender pipeline for the images (`python3 render/make_renders.py`) |
