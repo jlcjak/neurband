@@ -3,6 +3,8 @@
   neurband_c2_x2d.3mf        tub, lid with its blue inlay as a second filament, bars x2, pods x6
   neurband_c2_x2d_plain.3mf  the same with a plain lid (no logo, no text), everything on filament 1 and the
                              first extruder, plus the bonding tray
+  strap_badge_x2d.3mf        the strap badge (strap_badge.py), one filament, tree supports under the plate,
+                             and a pause where the raised logo starts so the spool can be swapped to blue
 
 The printer, filament and process settings are the ones of the rev C1 plate (ref/x2d_pla_matte_0.12_project_settings.config:
 X2D, 0.4 mm nozzle, PLA Matte black + blue, 0.12 mm layers, Arachne walls). Per-object settings: tub and bars
@@ -21,10 +23,12 @@ sys.neurband_tray_lib = True
 import case as C
 import pod as PD
 import tray as T
+import strap_badge as SB
 
 V = FreeCAD.Vector
 OUT = os.path.join(R.HERE, 'to_print', 'neurband_c2_x2d.3mf')
 OUT_PLAIN = os.path.join(R.HERE, 'to_print', 'neurband_c2_x2d_plain.3mf')
+OUT_BADGE = os.path.join(R.HERE, 'to_print', 'strap_badge_x2d.3mf')
 SETTINGS = os.path.join(R.HERE, 'ref', 'x2d_pla_matte_0.12_project_settings.config')
 DEFLECTION = 0.01
 NS = uuid.UUID('6d1c3a55-4a0e-4a59-9f43-0d2b3c6f6c20')
@@ -46,6 +50,13 @@ def mesh_xml(shape, oid, centre):
 
 def bed(sh):
     return R.on_bed(sh)
+
+
+def badge_objects():
+    body, z_top = SB.build_badge()
+    logo = SB.build_logo(z_top)
+    sup = {'enable_support': '1', 'support_type': 'tree(auto)', 'brim_type': 'no_brim'}
+    return [('strap_badge', sup, [('strap_badge.step', body, 1), ('Backplane logo (blue after the pause)', logo, 1)], (128.0, 128.0))], SB.logo_layer_z(z_top)
 
 
 def plate_objects(plain=False):
@@ -86,8 +97,13 @@ HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:la
         'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">\n')
 
 
-def write(out=OUT, plain=False):
-    objs = plate_objects(plain)
+def write(out=OUT, plain=False, badge=False):
+    pause_z = None
+    if badge:
+        objs, pause_z = badge_objects()
+        plain = True
+    else:
+        objs = plate_objects(plain)
     files, res, items, cfg, inst, rels = {}, [], [], [], [], []
     nid = 0
     for n, (name, settings, parts, (px, py)) in enumerate(objs, 1):
@@ -120,7 +136,7 @@ def write(out=OUT, plain=False):
         inst.append(f'    <model_instance>\n      <metadata key="object_id" value="{oid}"/>\n      <metadata key="instance_id" value="0"/>\n'
                     f'      <metadata key="identify_id" value="{200 + 11 * n}"/>\n    </model_instance>')
     model = (HEAD + ' <metadata name="Application">BambuStudio-02.09.01.70</metadata>\n <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
-             f' <metadata name="Title">neurband rev C2{" (one filament)" if plain else ""}</metadata>\n <resources>\n' + '\n'.join(res) + '\n </resources>\n'
+             f' <metadata name="Title">{"neurband strap badge" if badge else "neurband rev C2" + (" (one filament)" if plain else "")}</metadata>\n <resources>\n' + '\n'.join(res) + '\n </resources>\n'
              f' <build p:UUID="{uid("build")}">\n' + '\n'.join(items) + '\n </build>\n</model>\n')
     mode, maps = ('Manual', '1 1') if plain else ('Auto For Flush', '1 2')
     plate = ('  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="plater_name" value="neurband rev C2"/>\n'
@@ -136,6 +152,11 @@ def write(out=OUT, plain=False):
         settings['filament_map'] = ['1', '1']
         settings['enable_prime_tower'] = '0'
     files['Metadata/project_settings.config'] = json.dumps(settings, indent=4)
+    if pause_z is not None:
+        files['Metadata/custom_gcode_per_layer.xml'] = (
+            '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n'
+            f'<layer top_z="{pause_z:.2f}" type="1" extruder="1" color="#268CF5" extra="Swap to blue for the logo" gcode="M400 U1"/>\n'
+            '<mode value="SingleExtruder"/>\n</plate>\n</custom_gcodes_per_layer>\n')
     files['_rels/.rels'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
                             ' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n')
     files['[Content_Types].xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
@@ -144,13 +165,14 @@ def write(out=OUT, plain=False):
                                     ' <Default Extension="png" ContentType="image/png"/>\n <Default Extension="gcode" ContentType="text/x.gcode"/>\n</Types>\n')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for name in ['[Content_Types].xml', '_rels/.rels', '3D/3dmodel.model', '3D/_rels/3dmodel.model.rels'] + sorted(k for k in files if k.startswith('3D/Objects/')) + \
-                ['Metadata/model_settings.config', 'Metadata/project_settings.config']:
+                ['Metadata/model_settings.config', 'Metadata/project_settings.config'] + \
+                (['Metadata/custom_gcode_per_layer.xml'] if pause_z is not None else []):
             z.writestr(name, files[name])
     return objs
 
 
 log = R.Log('plate')
-for out, plain in ((OUT, False), (OUT_PLAIN, True)):
-    objs = write(out, plain)
+for out, plain, badge in ((OUT, False, False), (OUT_PLAIN, True, False), (OUT_BADGE, True, True)):
+    objs = write(out, plain, badge)
     log(f"  wrote {os.path.relpath(out, R.ROOT)}: " + ', '.join(n for n, *_ in objs))
 R.finish(log)
