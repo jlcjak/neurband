@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "session_id": "words_jeans_stand_1_supl_20261130_202829",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-30T20:28:29",
+  "rate_hz": 2000,
+  "duration_s": 2.579,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 69629,
+      "end_sample": 71651,
+      "discarded": false,
+      "created": "2026-11-30T20:28:30"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 72169,
+      "end_sample": 73464,
+      "discarded": false,
+      "created": "2026-11-30T20:28:31"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 74108,
+      "end_sample": 76091,
+      "discarded": false,
+      "created": "2026-11-30T20:28:32"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 76544,
+      "end_sample": 77824,
+      "discarded": false,
+      "created": "2026-11-30T20:28:33"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 78279,
+      "end_sample": 79854,
+      "discarded": false,
+      "created": "2026-11-30T20:28:34"
+    }
+  ],
+  "invalid_spans": []
+}

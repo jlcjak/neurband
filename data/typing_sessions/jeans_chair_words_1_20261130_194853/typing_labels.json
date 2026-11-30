@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "session_id": "jeans_chair_words_1_20261130_194853",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-30T19:48:53",
+  "rate_hz": 2000,
+  "duration_s": 46.886,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "my",
+      "kind": "word",
+      "start_sample": 537090,
+      "end_sample": 541794,
+      "discarded": true,
+      "created": "2026-11-30T19:48:56"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "wrist",
+      "kind": "word",
+      "start_sample": 558831,
+      "end_sample": 566194,
+      "discarded": false,
+      "created": "2026-11-30T19:49:09"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "jugs",
+      "kind": "word",
+      "start_sample": 567122,
+      "end_sample": 572218,
+      "discarded": false,
+      "created": "2026-11-30T19:49:12"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "neural",
+      "kind": "word",
+      "start_sample": 573258,
+      "end_sample": 581066,
+      "discarded": false,
+      "created": "2026-11-30T19:49:16"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "all set.",
+      "kind": "word",
+      "start_sample": 582231,
+      "end_sample": 591753,
+      "discarded": false,
+      "created": "2026-11-30T19:49:22"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "the",
+      "kind": "word",
+      "start_sample": 592697,
+      "end_sample": 596585,
+      "discarded": false,
+      "created": "2026-11-30T19:49:24"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "make",
+      "kind": "word",
+      "start_sample": 597401,
+      "end_sample": 603382,
+      "discarded": false,
+      "created": "2026-11-30T19:49:27"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "work",
+      "kind": "word",
+      "start_sample": 604309,
+      "end_sample": 610990,
+      "discarded": false,
+      "created": "2026-11-30T19:49:31"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "quartz",
+      "kind": "word",
+      "start_sample": 612062,
+      "end_sample": 620419,
+      "discarded": false,
+      "created": "2026-11-30T19:49:36"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "with",
+      "kind": "word",
+      "start_sample": 621315,
+      "end_sample": 626269,
+      "discarded": false,
+      "created": "2026-11-30T19:49:39"
+    },
+    {
+      "id": "tsp_0011",
+      "text": "good job!",
+      "kind": "word",
+      "start_sample": 627325,
+      "end_sample": 638353,
+      "discarded": false,
+      "created": "2026-11-30T19:49:45"
+    },
+    {
+      "id": "tsp_0012",
+      "text": "hi, there!",
+      "kind": "word",
+      "start_sample": 640558,
+      "end_sample": 651794,
+      "discarded": false,
+      "created": "2026-11-30T19:49:52"
+    }
+  ],
+  "invalid_spans": []
+}

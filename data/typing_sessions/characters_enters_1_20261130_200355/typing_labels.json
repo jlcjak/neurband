@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "session_id": "characters_enters_1_20261130_200355",
+  "donning_id": "donning_1",
+  "notes": "",
+  "created": "2026-11-30T20:03:55",
+  "rate_hz": 2000,
+  "duration_s": 29.637,
+  "spans": [
+    {
+      "id": "tsp_0001",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 44261,
+      "end_sample": 45509,
+      "discarded": false,
+      "created": "2026-11-30T20:03:56"
+    },
+    {
+      "id": "tsp_0002",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 46149,
+      "end_sample": 47061,
+      "discarded": false,
+      "created": "2026-11-30T20:03:57"
+    },
+    {
+      "id": "tsp_0003",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 47749,
+      "end_sample": 48581,
+      "discarded": false,
+      "created": "2026-11-30T20:03:57"
+    },
+    {
+      "id": "tsp_0004",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 49079,
+      "end_sample": 50389,
+      "discarded": false,
+      "created": "2026-11-30T20:03:58"
+    },
+    {
+      "id": "tsp_0005",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 51189,
+      "end_sample": 52405,
+      "discarded": false,
+      "created": "2026-11-30T20:03:59"
+    },
+    {
+      "id": "tsp_0006",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 53029,
+      "end_sample": 54161,
+      "discarded": false,
+      "created": "2026-11-30T20:04:00"
+    },
+    {
+      "id": "tsp_0007",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 54689,
+      "end_sample": 55665,
+      "discarded": false,
+      "created": "2026-11-30T20:04:01"
+    },
+    {
+      "id": "tsp_0008",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 56240,
+      "end_sample": 57312,
+      "discarded": false,
+      "created": "2026-11-30T20:04:02"
+    },
+    {
+      "id": "tsp_0009",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 57840,
+      "end_sample": 58816,
+      "discarded": false,
+      "created": "2026-11-30T20:04:02"
+    },
+    {
+      "id": "tsp_0010",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 59280,
+      "end_sample": 60144,
+      "discarded": false,
+      "created": "2026-11-30T20:04:03"
+    },
+    {
+      "id": "tsp_0011",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 64426,
+      "end_sample": 65722,
+      "discarded": false,
+      "created": "2026-11-30T20:04:06"
+    },
+    {
+      "id": "tsp_0012",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 66316,
+      "end_sample": 67509,
+      "discarded": true,
+      "created": "2026-11-30T20:04:07"
+    },
+    {
+      "id": "tsp_0013",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 68102,
+      "end_sample": 72992,
+      "discarded": true,
+      "created": "2026-11-30T20:04:10"
+    },
+    {
+      "id": "tsp_0014",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 82728,
+      "end_sample": 84294,
+      "discarded": false,
+      "created": "2026-11-30T20:04:15"
+    },
+    {
+      "id": "tsp_0015",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 85061,
+      "end_sample": 86355,
+      "discarded": false,
+      "created": "2026-11-30T20:04:16"
+    },
+    {
+      "id": "tsp_0016",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 88529,
+      "end_sample": 89790,
+      "discarded": false,
+      "created": "2026-11-30T20:04:18"
+    },
+    {
+      "id": "tsp_0017",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 90318,
+      "end_sample": 91247,
+      "discarded": false,
+      "created": "2026-11-30T20:04:19"
+    },
+    {
+      "id": "tsp_0018",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 91838,
+      "end_sample": 92844,
+      "discarded": false,
+      "created": "2026-11-30T20:04:20"
+    },
+    {
+      "id": "tsp_0019",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 93564,
+      "end_sample": 94284,
+      "discarded": false,
+      "created": "2026-11-30T20:04:20"
+    },
+    {
+      "id": "tsp_0020",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 95016,
+      "end_sample": 96007,
+      "discarded": false,
+      "created": "2026-11-30T20:04:21"
+    },
+    {
+      "id": "tsp_0021",
+      "text": "\n",
+      "kind": "char",
+      "start_sample": 100212,
+      "end_sample": 101523,
+      "discarded": false,
+      "created": "2026-11-30T20:04:24"
+    }
+  ],
+  "invalid_spans": []
+}
