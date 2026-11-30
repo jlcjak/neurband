@@ -9,7 +9,11 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
 [Housing notes](mech/rev_c2/README.md) · [Parts to buy](docs/build/sourcing.md) · [Firmware](docs/firmware_c.md) ·
 **[How to train and use](docs/typing_ml.md)**
 
-![neurband on the wrist](mech/rev_c2/renders/band_assembly.iso.png)
+| | |
+|---|---|
+| ![neurband rev C2 worn on the wrist](docs/media/real_wrist.jpg) | ![inside of the rev C2 band showing 24 dry gold electrodes on polyimide flex](docs/media/real_inside.jpg) |
+
+![neurband rev C2 studio render](docs/media/rev_c2_hero.jpg)
 
 > Rev C boards are built and running. The rev C2 housing was printed on 2026-11-28 and is being worn, with the
 > case on the underside of the wrist. Lug pull strength and long-term wear of the printed spring fins are not
@@ -27,6 +31,20 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
 | Strap | Tech-Protect Nylon Classic, QuickFit 22 (22 mm two-piece nylon, buckle; clips removed), two printed bars and six sliding pods |
 | Wear | Case on the underside of the wrist (palm side), hand end toward the hand. Wrists up to about 162 mm round with this strap; bigger wrists need a longer 22 mm two-piece strap |
 
+## In action
+
+Real-time scrolling gestures and typing decoded from 8-channel wrist sEMG (see [how to train and use](docs/typing_ml.md)):
+
+<p align="center">
+  <a href="docs/media/demo_v3.mp4">
+    <img src="docs/media/demo_v3.gif" width="480" alt="neurband live scrolling gestures and typing demo" />
+  </a>
+</p>
+
+<p align="center">
+  <em>Click the preview for the <a href="docs/media/demo_v3.mp4">full video with audio (MP4)</a>.</em>
+</p>
+
 ## Build one
 
 1. Print the tub, lid, two bars, six pods and the bonding tray from the [one-filament X2D project](mech/rev_c2/to_print/neurband_c2_x2d_plain.3mf), or use the [two-colour project](mech/rev_c2/to_print/neurband_c2_x2d.3mf) for the lid with the blue logo. The [housing notes](mech/rev_c2/README.md#print) cover the settings.
@@ -35,6 +53,12 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
    `python3 -m analysis collect basic --out data/s1`.
 4. **Check and train**: `python3 -m analysis report data/*.npz`, `python3 -m analysis train data/*.npz`.
    Try the whole pipeline without hardware: `python3 -m analysis synth /tmp/nb`.
+
+All parts laid out before assembly (left), and the rev C main board seated inside the printed rev C2 tub with the 302030 LiPo and slide-on lid (right):
+
+| | |
+|---|---|
+| ![all rev C2 parts laid out: PCB, LiPo, 24-pad electrode flex on tub and pods, lid, bars, and strap](docs/media/real_parts.jpg) | ![rev C main board seated inside the open rev C2 case with 302030 LiPo and slide-on lid](docs/media/real_open_case.jpg) |
 
 **Safety.** Wear it only while it runs on its own battery. Never connect a charger, USB cable, debugger or
 grounded instrument while the pads touch skin. This is a research prototype, not a medical device.
