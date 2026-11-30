@@ -9,15 +9,16 @@ from .schema import DATA_DIR
 TYPING_SESSIONS_DIR = DATA_DIR / "typing_sessions"
 TYPING_MODELS_DIR = DATA_DIR / "typing_models"
 
-# 36-class CTC alphabet: index 0 is ALWAYS <blank> for PyTorch nn.CTCLoss
+# 37-class CTC alphabet: index 0 is ALWAYS <blank> for PyTorch nn.CTCLoss
 BLANK_IDX = 0
 TYPING_TOKENS: List[str] = (
     ["<blank>"]
     + [chr(ord("a") + i) for i in range(26)]
     + [" ", "\b", ".", ",", "!"]
     + ["←", "→", "↑", "↓"]
+    + ["\n"]
 )
-NUM_TYPING_CLASSES = len(TYPING_TOKENS)  # 36
+NUM_TYPING_CLASSES = len(TYPING_TOKENS)  # 37
 TOKEN_TO_IDX: Dict[str, int] = {t: i for i, t in enumerate(TYPING_TOKENS)}
 
 # Friendly display labels & hints for the capture prompt screen
@@ -34,8 +35,9 @@ TOKEN_META: List[dict] = [
     {"token": "→", "label": "→ SCROLL RIGHT", "name": "SCROLL RIGHT", "hint": "thumb on index side: slide right"},
     {"token": "↑", "label": "↑ SCROLL UP", "name": "SCROLL UP", "hint": "thumb on index side: slide up"},
     {"token": "↓", "label": "↓ SCROLL DOWN", "name": "SCROLL DOWN", "hint": "thumb on index side: slide down"},
+    {"token": "\n", "label": "Double tap - Enter", "name": "Double tap - Enter", "hint": "quick double tap"},
 ]
-CAPTURE_TOKENS: List[str] = [m["token"] for m in TOKEN_META]  # 35 non-blank tokens
+CAPTURE_TOKENS: List[str] = [m["token"] for m in TOKEN_META]  # 36 non-blank tokens
 
 # Short English words & pangram phrases for Continuous Word Capture (covers all 26 letters + punctuation)
 WORD_PROMPTS: List[str] = [
@@ -72,6 +74,8 @@ def token_display(tok: str) -> str:
         return "SPACE"
     if tok == "\b":
         return "⌫ BKSP"
+    if tok == "\n":
+        return "Double tap - Enter"
     if tok == "←":
         return "← SCROLL LEFT"
     if tok == "→":

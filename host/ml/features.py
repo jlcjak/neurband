@@ -15,9 +15,17 @@ ZC_THRESH_UV = 4.0   # deadzone for zero-crossings & slope sign changes (sensiti
 EMG_CLIP_UV = 500.0  # soft-clip ceiling to neutralize brief pod-shear spikes (e.g. >5000 uV during fast wrist roll)
 
 
-def _make_emg_filters(fs: float, mains_hz: float = 50.0) -> List[np.ndarray]:
+def _make_emg_filters(fs: float, mains_hz: float = 50.0, band_dsp: bool = False) -> List[np.ndarray]:
     nyq = 0.5 * fs
     hi = min(450.0, nyq * 0.9)
+    if band_dsp:
+        # Matches firmware_c/src/typing_nn.c + export_band_c.py bit-for-bit:
+        # 2nd-order 20-450 Hz Butterworth BP (2 SOS) + 50 Hz mains notch (1 SOS) = 3 SOS
+        sos_list = [signal.butter(2, [20.0 / nyq, hi / nyq], btype="bandpass", output="sos")]
+        if mains_hz in (50.0, 60.0) and mains_hz < nyq * 0.95:
+            b, a = signal.iirnotch(mains_hz / nyq, 30.0)
+            sos_list.append(signal.tf2sos(b, a))
+        return sos_list
     sos_list = [signal.butter(4, [20.0 / nyq, hi / nyq], btype="bandpass", output="sos")]
     if mains_hz in (50.0, 60.0):
         for harm in (1, 2):
@@ -26,6 +34,12 @@ def _make_emg_filters(fs: float, mains_hz: float = 50.0) -> List[np.ndarray]:
                 b, a = signal.iirnotch(f0 / nyq, 30.0)
                 sos_list.append(signal.tf2sos(b, a))
     return sos_list
+
+
+def _fast_tanh_np(x: np.ndarray) -> np.ndarray:
+    xc = np.clip(x, -3.0, 3.0)
+    x2 = xc * xc
+    return xc * (27.0 + x2) / (27.0 + 9.0 * x2)
 
 
 def compute_emg_window_features(win_uv: np.ndarray) -> np.ndarray:
@@ -136,19 +150,30 @@ def compute_imu_window_features(
 
 
 class FeatureExtractor:
-    """Stateful real-time 50 Hz feature extractor for streaming EMG (2 kSPS) + IMU (208 Hz)."""
+    """Stateful real-time 50 Hz feature extractor for streaming EMG (2 kSPS) + IMU (208 Hz / 104 Hz)."""
 
     def __init__(self, emg_fs: float = DEFAULT_EMG_FS, mains_hz: float = 50.0,
-                 win_s: float = WIN_S, hop_s: float = HOP_S, signed_imu: bool = False):
+                 win_s: float = WIN_S, hop_s: float = HOP_S, signed_imu: bool = False,
+                 band_dsp: bool = False):
         self.emg_fs = float(emg_fs)
         self.mains_hz = float(mains_hz)
         self.win_n = max(16, int(round(win_s * self.emg_fs)))
         self.hop_n = max(8, int(round(hop_s * self.emg_fs)))
         self.signed_imu = bool(signed_imu)
-        self.sos_list = _make_emg_filters(self.emg_fs, self.mains_hz)
+        self.band_dsp = bool(band_dsp)
+        self.sos_list = _make_emg_filters(self.emg_fs, self.mains_hz, band_dsp=self.band_dsp)
+        self._b_dc = np.array([0.998, -0.998], dtype=np.float64)
+        self._a_dc = np.array([1.0, -0.998], dtype=np.float64)
         self.reset()
 
+    def set_band_dsp(self, band_dsp: bool) -> None:
+        if bool(band_dsp) != self.band_dsp:
+            self.band_dsp = bool(band_dsp)
+            self.sos_list = _make_emg_filters(self.emg_fs, self.mains_hz, band_dsp=self.band_dsp)
+            self.reset()
+
     def reset(self) -> None:
+        self.zi_dc = np.zeros((1, 8), dtype=np.float64)
         self.zi = [np.zeros((s.shape[0], 2, 8), dtype=np.float64) for s in self.sos_list]
         self.seeded = False
         self.emg_ring = np.zeros((self.win_n, 8), dtype=np.float32)
@@ -157,6 +182,7 @@ class FeatureExtractor:
         self.last_sample_idx = 0
         # Keep recent ~150 ms of IMU rows with sample index timestamps
         self.imu_buf: List[Tuple[int, np.ndarray]] = []
+        self._imu_decim_phase = 0
         self.last_rms_uv = np.zeros(8, dtype=np.float32)
 
     def _filter_emg(self, volts: np.ndarray) -> np.ndarray:
@@ -164,11 +190,18 @@ class FeatureExtractor:
         if len(x) == 0:
             return np.zeros((0, 8), dtype=np.float32)
         if not self.seeded:
-            for i, sos in enumerate(self.sos_list):
-                zi1 = signal.sosfilt_zi(sos)
-                self.zi[i] = zi1[:, :, None] * x[0:1, :]
+            if self.band_dsp:
+                self.zi_dc = signal.lfilter_zi(self._b_dc, self._a_dc)[:, None] * x[0:1, :]
+                for i, sos in enumerate(self.sos_list):
+                    self.zi[i] = np.zeros((sos.shape[0], 2, 8), dtype=np.float64)
+            else:
+                for i, sos in enumerate(self.sos_list):
+                    zi1 = signal.sosfilt_zi(sos)
+                    self.zi[i] = zi1[:, :, None] * x[0:1, :]
             self.seeded = True
         y = x
+        if self.band_dsp:
+            y, self.zi_dc = signal.lfilter(self._b_dc, self._a_dc, y, axis=0, zi=self.zi_dc)
         for i, sos in enumerate(self.sos_list):
             y, self.zi[i] = signal.sosfilt(sos, y, axis=0, zi=self.zi[i])
         return y.astype(np.float32)
@@ -177,6 +210,11 @@ class FeatureExtractor:
         if imu_rows is None or len(imu_rows) == 0:
             return
         for s_idx, row in zip(imu_samples, imu_rows):
+            if self.band_dsp:
+                # Decimate 208 Hz -> 104 Hz to match on-band imu.c slow_hid=true 1:1
+                self._imu_decim_phase ^= 1
+                if self._imu_decim_phase == 0:
+                    continue
             self.imu_buf.append((int(s_idx), np.asarray(row, dtype=np.float32)))
         if len(self.imu_buf) > 80:
             self.imu_buf = self.imu_buf[-80:]
@@ -295,6 +333,138 @@ def extract_session_features(
         feats[i, 40:] = imu_f
 
     return frame_samples, feats, rms_env
+
+
+def extract_band_session_features(
+    emg_volts: np.ndarray,
+    sample_index: np.ndarray,
+    imu: Optional[np.ndarray],
+    imu_sample: Optional[np.ndarray],
+    emg_fs: float = DEFAULT_EMG_FS,
+    mains_hz: float = 50.0,
+    signed_imu: bool = True,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Gap-repaired, bit-exact nRF52832 Band DSP feature extractor for offline training.
+
+    1. Reconstructs the uniform hardware sample timeline across any BLE packet drops so filters run at
+       the true 2000 Hz rate with zero time-compression or DC-step ringing, while computing RMS/WL/ZC/SSC
+       strictly on actually received samples in each 100 ms window.
+    2. Matches firmware_c/src/typing_nn.c 1-to-1: 1st-order DC blocker (alpha=0.002) + 3-SOS (2nd-order
+       20-450 Hz BP + 50 Hz notch) + fast_tanh +-500 uV soft-clip + 104 Hz IMU decimation.
+
+    Returns: (frame_samples[T], feats[T, 56], valid_frac[T])
+    """
+    raw_uv = np.asarray(emg_volts, dtype=np.float64) * 1e6
+    sidx = np.asarray(sample_index, dtype=np.int64)
+    win_n = max(16, int(round(WIN_S * emg_fs)))
+    hop_n = max(8, int(round(HOP_S * emg_fs)))
+    if len(sidx) < win_n:
+        return np.zeros(0, np.int64), np.zeros((0, FEATURE_DIM), np.float32), np.zeros(0, np.float32)
+
+    t0, t1 = int(sidx[0]), int(sidx[-1])
+    span = t1 - t0 + 1
+    if span < win_n or span > int(emg_fs * 3600):
+        return np.zeros(0, np.int64), np.zeros((0, FEATURE_DIM), np.float32), np.zeros(0, np.float32)
+
+    rel = sidx - t0
+    finite_rows = np.all(np.isfinite(raw_uv), axis=1)
+    rel_v = rel[finite_rows]
+    uv_v = raw_uv[finite_rows]
+    if len(rel_v) < win_n:
+        return np.zeros(0, np.int64), np.zeros((0, FEATURE_DIM), np.float32), np.zeros(0, np.float32)
+
+    valid = np.zeros(span, dtype=bool)
+    valid[rel_v] = True
+    grid = np.empty((span, 8), dtype=np.float64)
+    if len(rel_v) == span:
+        grid[:] = uv_v
+    else:
+        t_all = np.arange(span, dtype=np.float64)
+        t_rec = rel_v.astype(np.float64)
+        for c in range(8):
+            grid[:, c] = np.interp(t_all, t_rec, uv_v[:, c])
+
+    b_dc = np.array([0.998, -0.998], dtype=np.float64)
+    a_dc = np.array([1.0, -0.998], dtype=np.float64)
+    zi_dc = signal.lfilter_zi(b_dc, a_dc)[:, None] * grid[0:1, :]
+    v, _ = signal.lfilter(b_dc, a_dc, grid, axis=0, zi=zi_dc)
+
+    for sos in _make_emg_filters(emg_fs, mains_hz, band_dsp=True):
+        v = signal.sosfilt(sos, v, axis=0)
+    w = (EMG_CLIP_UV * _fast_tanh_np(v.astype(np.float32) * (1.0 / EMG_CLIP_UV))).astype(np.float32)
+
+    valid_f = valid.astype(np.float32)
+    pair_valid = (valid[:-1] & valid[1:]).astype(np.float32)
+    trip_valid = (valid[:-2] & valid[1:-1] & valid[2:]).astype(np.float32)
+
+    w2 = (w * w) * valid_f[:, None]
+    dw = np.diff(w, axis=0)
+    abs_dw = np.abs(dw) * pair_valid[:, None]
+    zc_arr = (((w[:-1] * w[1:]) < 0.0) & (np.abs(dw) >= ZC_THRESH_UV)).astype(np.float32) * pair_valid[:, None]
+    ssc_arr = (
+        ((dw[:-1] * dw[1:]) < 0.0) & ((np.abs(dw[:-1]) >= ZC_THRESH_UV) | (np.abs(dw[1:]) >= ZC_THRESH_UV))
+    ).astype(np.float32) * trip_valid[:, None]
+
+    cs_v = np.concatenate([[0.0], np.cumsum(valid_f)])
+    cs_pv = np.concatenate([[0.0], np.cumsum(pair_valid)])
+    cs_tv = np.concatenate([[0.0], np.cumsum(trip_valid)])
+    cs_w2 = np.vstack([np.zeros((1, 8), np.float32), np.cumsum(w2, axis=0)])
+    cs_dw = np.vstack([np.zeros((1, 8), np.float32), np.cumsum(abs_dw, axis=0)])
+    cs_zc = np.vstack([np.zeros((1, 8), np.float32), np.cumsum(zc_arr, axis=0)])
+    cs_ssc = np.vstack([np.zeros((1, 8), np.float32), np.cumsum(ssc_arr, axis=0)])
+
+    starts = np.arange(0, span - win_n + 1, hop_n, dtype=np.int64)
+    ends = starts + win_n
+    t_len = len(starts)
+    frame_samples = (t0 + ends - 1).astype(np.int64)
+
+    cnt_v = np.maximum(1.0, cs_v[ends] - cs_v[starts])
+    cnt_pv = np.maximum(1.0, cs_pv[ends - 1] - cs_pv[starts])
+    cnt_tv = np.maximum(1.0, cs_tv[ends - 2] - cs_tv[starts])
+    valid_frac = ((cs_v[ends] - cs_v[starts]) / float(win_n)).astype(np.float32)
+
+    rms = np.sqrt((cs_w2[ends] - cs_w2[starts]) / cnt_v[:, None] + 1e-6)
+    lr = np.log1p(rms)
+    mu = lr.mean(axis=1, keepdims=True)
+    wl = (cs_dw[ends - 1] - cs_dw[starts]) / cnt_pv[:, None]
+    zc = (cs_zc[ends - 1] - cs_zc[starts]) / cnt_pv[:, None]
+    ssc = (cs_ssc[ends - 2] - cs_ssc[starts]) / cnt_tv[:, None]
+
+    feats = np.zeros((t_len, FEATURE_DIM), dtype=np.float32)
+    feats[:, 0:8] = lr
+    feats[:, 8:16] = lr - mu
+    feats[:, 16:24] = np.log1p(wl) - lr
+    feats[:, 24:32] = zc
+    feats[:, 32:40] = ssc
+    feats[:, 43] = mu[:, 0]
+    feats[:, 44] = lr.max(axis=1)
+    feats[:, 45] = lr.std(axis=1)
+
+    if imu is not None and imu_sample is not None and len(imu) > 2:
+        order = np.argsort(imu_sample)
+        imu_arr = np.asarray(imu, dtype=np.float32)[order][::2]  # 208 Hz -> 104 Hz matching imu.c slow_hid
+        imu_idx = np.asarray(imu_sample, dtype=np.int64)[order][::2]
+        for fi in range(t_len):
+            e_s = int(frame_samples[fi])
+            w0_s = e_s - win_n
+            lo = int(np.searchsorted(imu_idx, w0_s, side="left"))
+            hi = int(np.searchsorted(imu_idx, e_s, side="right"))
+            if hi <= lo and lo > 0:
+                lo, hi = lo - 1, lo
+            if hi > lo:
+                feats[fi, 40:] = compute_imu_window_features(
+                    imu_arr[lo:hi], emg_log_rms=feats[fi, :8], signed_imu=signed_imu
+                )
+
+    bad_fr = valid_frac < 0.20
+    if np.any(bad_fr) and not np.all(bad_fr):
+        good_idx = np.where(~bad_fr)[0]
+        bad_idx = np.where(bad_fr)[0]
+        nearest = good_idx[np.clip(np.searchsorted(good_idx, bad_idx), 0, len(good_idx) - 1)]
+        feats[bad_idx, :40] = feats[nearest, :40]
+        feats[bad_idx, 43:46] = feats[nearest, 43:46]
+
+    return frame_samples, feats, valid_frac
 
 
 def auto_trim_span(

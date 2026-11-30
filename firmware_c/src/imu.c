@@ -7,11 +7,14 @@
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/byteorder.h>
 
 #include "app.h"
+#include "hid_kbd.h"
 #include "packet.h"
+#include "typing_nn.h"
 
 LOG_MODULE_REGISTER(imu, LOG_LEVEL_INF);
 
@@ -29,7 +32,7 @@ static struct gpio_callback irq_cb;
 static K_SEM_DEFINE(imu_sem, 0, 16);
 static uint32_t ts[16]; /* sample index latched per INT1 pulse */
 static atomic_t ts_head, ts_tail, active;
-static bool present;
+static bool present, i2c_suspended;
 
 static void irq_isr(const struct device *d, struct gpio_callback *cb, uint32_t pins)
 {
@@ -73,6 +76,11 @@ int imu_init(void)
 	gpio_init_callback(&irq_cb, irq_isr, BIT(irq.pin));
 	gpio_add_callback(irq.port, &irq_cb);
 	present = true;
+#if defined(CONFIG_PM_DEVICE)
+	if (pm_device_action_run(bus.bus, PM_DEVICE_ACTION_SUSPEND) == 0) {
+		i2c_suspended = true;
+	}
+#endif
 	return 0;
 }
 
@@ -81,14 +89,26 @@ void imu_start(void)
 	if (!present) {
 		return;
 	}
+#if defined(CONFIG_PM_DEVICE)
+	if (i2c_suspended) {
+		pm_device_action_run(bus.bus, PM_DEVICE_ACTION_RESUME);
+		i2c_suspended = false;
+	}
+#endif
 	atomic_set(&ts_head, 0);
 	atomic_set(&ts_tail, 0);
 	k_sem_reset(&imu_sem);
 	wr(REG_CTRL3_C, 0x44);          /* BDU=1 (no torn samples), IF_INC=1 (burst reads) */
 	wr(REG_DRDY_PULSE_CFG_G, 0x80); /* DRDY_PULSED: 75 us pulse per sample, never stuck high */
 	wr(REG_INT1_CTRL, 0x01);        /* INT1_DRDY_XL */
+#if defined(CONFIG_BT_SMP)
+	bool slow_hid = hid_kbd_active() && !ble_data_notify_active();
+	wr(REG_CTRL1_XL, slow_hid ? 0x48 : 0x58); /* 104 Hz in HID mode (2x less I2C), 208 Hz raw */
+	wr(REG_CTRL2_G, slow_hid ? 0x44 : 0x54);  /* 104 Hz / 208 Hz, +-500 dps */
+#else
 	wr(REG_CTRL1_XL, 0x58);         /* ODR 208 Hz, +-4 g (0.122 mg/LSB) */
 	wr(REG_CTRL2_G, 0x54);          /* ODR 208 Hz, +-500 dps (17.5 mdps/LSB) */
+#endif
 	atomic_set(&active, 1);
 	gpio_pin_interrupt_configure_dt(&irq, GPIO_INT_EDGE_TO_ACTIVE);
 }
@@ -103,6 +123,11 @@ void imu_stop(void)
 	wr(REG_CTRL1_XL, 0x00); /* power-down: ~3 uA */
 	wr(REG_CTRL2_G, 0x00);
 	k_sem_give(&imu_sem); /* let the thread drop its partial packet */
+#if defined(CONFIG_PM_DEVICE)
+	if (!i2c_suspended && pm_device_action_run(bus.bus, PM_DEVICE_ACTION_SUSPEND) == 0) {
+		i2c_suspended = true;
+	}
+#endif
 }
 
 static void imu_thread(void *a, void *b, void *c)
@@ -129,16 +154,28 @@ static void imu_thread(void *a, void *b, void *c)
 			if (i2c_burst_read_dt(&bus, REG_OUTX_L_G, raw, sizeof(raw)) != 0) {
 				continue;
 			}
-			if (n == 0) {
-				first = idx;
+#if defined(CONFIG_BT_SMP)
+			if (hid_kbd_active()) {
+				int16_t g_raw[3], a_raw[3];
+				for (int j = 0; j < 3; j++) {
+					g_raw[j] = (int16_t)sys_get_le16(&raw[j * 2]);
+					a_raw[j] = (int16_t)sys_get_le16(&raw[6 + j * 2]);
+				}
+				typing_nn_push_imu(g_raw, a_raw);
 			}
-			buf[n].dt = sys_cpu_to_le16((uint16_t)(idx - first));
-			memcpy(buf[n].g, raw, sizeof(raw)); /* OUTX_L_G..OUTZ_H_XL, little-endian */
-			if (++n == PKT_IMU_MAX_SAMPLES || idx - first > 60000) {
-				acq_queue_packet(PKT_IMU, n, first, 0, 0, 0, buf, n * sizeof(buf[0]));
-				n = 0;
+#endif
+			if (ble_data_notify_active()) {
+				if (n == 0) {
+					first = idx;
+				}
+				buf[n].dt = sys_cpu_to_le16((uint16_t)(idx - first));
+				memcpy(buf[n].g, raw, sizeof(raw)); /* OUTX_L_G..OUTZ_H_XL, little-endian */
+				if (++n == PKT_IMU_MAX_SAMPLES || idx - first > 60000) {
+					acq_queue_packet(PKT_IMU, n, first, 0, 0, 0, buf, n * sizeof(buf[0]));
+					n = 0;
+				}
 			}
 		}
 	}
 }
-K_THREAD_DEFINE(imu_tid, 1024, imu_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(2), 0, 0);
+K_THREAD_DEFINE(imu_tid, 1024, imu_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(3), K_FP_REGS, 0);

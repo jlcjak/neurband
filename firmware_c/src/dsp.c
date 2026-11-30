@@ -13,14 +13,61 @@
 #include <string.h>
 #include <zephyr/sys/util.h>
 
+#if defined(CONFIG_BT_SMP)
+/* HID+NN build runs native 24-bit 2 kSPS directly into typing_nn_push_emg_i32(), so the 5.2 KB RAM /
+ * 1.5 KB Flash 127-tap decimation FIR is unused; keep only the lightweight DC tracker for diagnostics. */
+#define DC_SHIFT 11
+#define DC_FRAC 7
+
+static int32_t dc_track[8];
+static bool seeded;
+
+void dsp_reset(uint8_t gain, uint8_t hp_idx)
+{
+	ARG_UNUSED(gain);
+	ARG_UNUSED(hp_idx);
+	memset(dc_track, 0, sizeof(dc_track));
+	seeded = false;
+}
+
+void dsp_dc(int32_t dc[8])
+{
+	for (int c = 0; c < 8; c++) {
+		dc[c] = dc_track[c] >> DC_FRAC;
+	}
+}
+
+bool dsp_push(const int32_t x[8], uint32_t idx, bool filter, int16_t out[8], uint8_t *clip)
+{
+	ARG_UNUSED(idx);
+	ARG_UNUSED(filter);
+	ARG_UNUSED(out);
+	if (clip) {
+		*clip = 0;
+	}
+	if (!seeded) {
+		for (int c = 0; c < 8; c++) {
+			dc_track[c] = x[c] << DC_FRAC;
+		}
+		seeded = true;
+	} else {
+		for (int c = 0; c < 8; c++) {
+			int32_t xq = x[c] << DC_FRAC;
+
+			dc_track[c] += (xq - dc_track[c]) >> DC_SHIFT;
+		}
+	}
+	return false;
+}
+#else
 #include "filter_coefs.h"
 
 #define DC_SHIFT 11 /* fc = 4000 / (2 pi 2^11) = 0.31 Hz */
-#define DC_FRAC 8
+#define DC_FRAC 7   /* 24-bit signed (<= 2^23) << 7 fits in int32_t (<= 2^30) */
 #define EXTRA 32    /* FIR history slack: one memmove per 32 samples keeps the window contiguous */
 
 static struct {
-	int64_t dc;                 /* codes << DC_FRAC */
+	int32_t dc;                 /* codes << DC_FRAC */
 	float hist[FIR_TAPS + EXTRA]; /* window = hist[pos .. pos + FIR_TAPS - 1], newest first */
 	float z[2][2];
 } ch[8];
@@ -42,15 +89,16 @@ void dsp_reset(uint8_t gain, uint8_t hp_idx)
 void dsp_dc(int32_t dc[8])
 {
 	for (int c = 0; c < 8; c++) {
-		dc[c] = (int32_t)(ch[c].dc >> DC_FRAC);
+		dc[c] = ch[c].dc >> DC_FRAC;
 	}
 }
 
+__attribute__((optimize("O3")))
 bool dsp_push(const int32_t x[8], uint32_t idx, bool filter, int16_t out[8], uint8_t *clip)
 {
 	if (!seeded) { /* start the tracker at the first sample: no huge start-up step */
 		for (int c = 0; c < 8; c++) {
-			ch[c].dc = (int64_t)x[c] << DC_FRAC;
+			ch[c].dc = x[c] << DC_FRAC;
 		}
 		seeded = true;
 	}
@@ -62,10 +110,10 @@ bool dsp_push(const int32_t x[8], uint32_t idx, bool filter, int16_t out[8], uin
 	}
 	pos--; /* newest sample at hist[pos] */
 	for (int c = 0; c < 8; c++) {
-		int64_t xq = (int64_t)x[c] << DC_FRAC;
+		int32_t xq = x[c] << DC_FRAC;
 
 		ch[c].dc += (xq - ch[c].dc) >> DC_SHIFT;
-		float v = (float)(x[c] - (int32_t)(ch[c].dc >> DC_FRAC));
+		float v = (float)(x[c] - (ch[c].dc >> DC_FRAC));
 
 		ch[c].hist[pos] = v;
 	}
@@ -102,3 +150,4 @@ bool dsp_push(const int32_t x[8], uint32_t idx, bool filter, int16_t out[8], uin
 	}
 	return true;
 }
+#endif

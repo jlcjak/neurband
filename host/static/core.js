@@ -416,8 +416,8 @@ NB.setView = (name) => {
 for (const b of document.querySelectorAll("#tabs .tab")) b.onclick = () => NB.setView(b.dataset.view);
 
 document.addEventListener("keydown", (e) => {
-  if (e.altKey && !e.ctrlKey && !e.metaKey && ["Digit1", "Digit2"].includes(e.code)) {
-    NB.setView(["live", "typing"][Number(e.code.slice(-1)) - 1]);
+  if (e.altKey && !e.ctrlKey && !e.metaKey && ["Digit1", "Digit2", "Digit3"].includes(e.code)) {
+    NB.setView(["live", "typing", "drone"][Number(e.code.slice(-1)) - 1]);
     e.preventDefault();
     return;
   }

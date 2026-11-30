@@ -12,6 +12,7 @@
 #include <zephyr/version.h>
 
 #include "app.h"
+#include "hid_kbd.h"
 #include "packet.h"
 
 LOG_MODULE_REGISTER(ble, LOG_LEVEL_INF);
@@ -81,21 +82,33 @@ BT_GATT_SERVICE_DEFINE(nb_svc,
 	BT_GATT_CCC(status_ccc, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
 );
 
+#if defined(CONFIG_BT_SMP)
 static const struct bt_data ad[] = {
 	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
-	BT_DATA_BYTES(BT_DATA_UUID128_ALL, NB_UUID(0)),
+	BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL)),
+	BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE, 0xC1, 0x03), /* 0x03C1 = HID Keyboard */
+	BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
+};
+static const struct bt_data sd[] = {
+	BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(BT_UUID_DIS_VAL)),
+};
+#else
+static const struct bt_data ad[] = {
+	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
+	BT_DATA_BYTES(BT_DATA_UUID128_ALL, NB_UUID(0x00)),
 };
 static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
 };
+#endif
 
 #if defined(ZEPHYR_VERSION_CODE) && ZEPHYR_VERSION_CODE >= ZEPHYR_VERSION(4, 0, 0)
 #define ADV_OPT BT_LE_ADV_OPT_CONN
 #else
 #define ADV_OPT (BT_LE_ADV_OPT_CONNECTABLE | BT_LE_ADV_OPT_ONE_TIME)
 #endif
-/* 200-250 ms advertising interval (units of 0.625 ms): quick to find, ~0.1 mA average */
-static const struct bt_le_adv_param adv_param = BT_LE_ADV_PARAM_INIT(ADV_OPT, 320, 400, NULL);
+/* 150-200 ms advertising interval (units of 0.625 ms): fast discovery on phones + low standby */
+static const struct bt_le_adv_param adv_param = BT_LE_ADV_PARAM_INIT(ADV_OPT, 240, 320, NULL);
 
 static void adv_start(void)
 {
@@ -124,8 +137,12 @@ static void connected(struct bt_conn *c, uint8_t err)
 	conn = bt_conn_ref(c);
 	k_mutex_unlock(&conn_mtx);
 	/* Ask for the fast link right away; the central decides (docs: throughput budget). */
+#if defined(CONFIG_BT_USER_PHY_UPDATE)
 	bt_conn_le_phy_update(c, BT_CONN_LE_PHY_PARAM_2M);
+#endif
+#if defined(CONFIG_BT_USER_DATA_LEN_UPDATE)
 	bt_conn_le_data_len_update(c, BT_LE_DATA_LEN_PARAM_MAX);
+#endif
 #if defined(CONFIG_BT_GATT_CLIENT)
 	bt_gatt_exchange_mtu(c, &mtu_params);
 #endif
@@ -152,6 +169,9 @@ static void disconnected(struct bt_conn *c, uint8_t reason)
 	}
 	k_mutex_unlock(&conn_mtx);
 	data_notify = status_notify = false;
+#if defined(CONFIG_BT_SMP)
+	hid_kbd_on_disconnect();
+#endif
 	phy_tx = 0;
 	dle_tx = 0;
 	LOG_INF("disconnected (0x%02x)", reason);
@@ -170,27 +190,40 @@ static void param_updated(struct bt_conn *c, uint16_t interval, uint16_t latency
 	LOG_INF("conn interval %u x 1.25 ms, latency %u, timeout %u", interval, latency, timeout);
 }
 
+#if defined(CONFIG_BT_USER_PHY_UPDATE)
 static void phy_updated(struct bt_conn *c, struct bt_conn_le_phy_info *p)
 {
-	ARG_UNUSED(c);
 	phy_tx = p->tx_phy;
 	LOG_INF("PHY tx %u rx %u", p->tx_phy, p->rx_phy);
+	/* Request max data length after PHY update completes so LL procedures do not collide. */
+#if defined(CONFIG_BT_USER_DATA_LEN_UPDATE)
+	bt_conn_le_data_len_update(c, BT_LE_DATA_LEN_PARAM_MAX);
+#else
+	ARG_UNUSED(c);
+#endif
 }
+#endif
 
+#if defined(CONFIG_BT_USER_DATA_LEN_UPDATE)
 static void dle_updated(struct bt_conn *c, struct bt_conn_le_data_len_info *i)
 {
 	ARG_UNUSED(c);
 	dle_tx = i->tx_max_len;
 	LOG_INF("data length tx %u rx %u", i->tx_max_len, i->rx_max_len);
 }
+#endif
 
 BT_CONN_CB_DEFINE(conn_cb) = {
 	.connected = connected,
 	.disconnected = disconnected,
 	.recycled = recycled,
 	.le_param_updated = param_updated,
+#if defined(CONFIG_BT_USER_PHY_UPDATE)
 	.le_phy_updated = phy_updated,
+#endif
+#if defined(CONFIG_BT_USER_DATA_LEN_UPDATE)
 	.le_data_len_updated = dle_updated,
+#endif
 };
 
 static struct bt_conn *conn_get(void)
@@ -208,6 +241,11 @@ static struct bt_conn *conn_get(void)
 bool ble_connected(void)
 {
 	return conn != NULL;
+}
+
+bool ble_data_notify_active(void)
+{
+	return data_notify;
 }
 
 uint16_t ble_max_payload(void)
@@ -274,7 +312,7 @@ static void tx_thread(void *a, void *b, void *p3)
 		bt_conn_unref(c);
 	}
 }
-K_THREAD_DEFINE(tx_tid, 1280, tx_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(3), 0, 0);
+K_THREAD_DEFINE(tx_tid, 1280, tx_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(2), 0, 0);
 
 int ble_init(void)
 {

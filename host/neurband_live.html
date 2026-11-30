@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>neurband — live EMG &amp; typing (CTC)</title>
-<link rel="stylesheet" href="/static/app.css?v=20261128h" />
+<link rel="stylesheet" href="/static/app.css?v=20261130a" />
 </head>
 <body>
 <div class="app">
@@ -19,6 +19,7 @@
     <nav class="tabs" id="tabs">
       <button data-view="live" class="tab">Live Stream</button>
       <button data-view="typing" class="tab">Typing (CTC)</button>
+      <button data-view="drone" class="tab">Drone Control</button>
     </nav>
     <div class="pills">
       <span class="pill" id="pBat" title="Battery">BAT <b>—</b></span>
@@ -155,6 +156,7 @@
           <div class="ty-cap-bar">
             <select id="tyCapMode">
               <option value="char">Isolated Letters (Random Balanced · Hold Space)</option>
+              <option value="repeat">Repeat Single Token (Drill 1 Char · Click Tile)</option>
               <option value="word">Continuous Words (Real Transitions · Hold Space)</option>
             </select>
             <input id="tyDonning" type="text" value="donning_1" placeholder="donning_1" style="width:110px" title="Change donning tag each time you re-put the band on" />
@@ -170,6 +172,7 @@
                 <option value="50">50 (usable)</option>
                 <option value="100" selected>100 (strong)</option>
               </select>
+              <button id="tyLockChar" class="small-btn" title="Repeat the currently selected character after every rep (L)">🔒 Repeat</button>
               <button id="tyUndo" class="small-btn" title="Discard last rep (Backspace / Z)">↶ Undo</button>
               <button id="tySkip" class="small-btn" title="Skip to next prompt (→ / Tab)">Skip →</button>
             </div>
@@ -180,13 +183,13 @@
             <button id="tyCustomClear" class="small-btn" title="Return to random word bank" hidden>✕ Bank</button>
           </div>
           <div id="tyPromptBox" class="ty-prompt">
-            <div class="ty-prompt-k">HOLD <kbd>Space</kbd> WHILE SCRIBBLING</div>
+            <div class="ty-prompt-k">HOLD <kbd>Space</kbd> OR PRESS &amp; HOLD HERE WHILE SCRIBBLING</div>
             <div id="tyPromptChar" class="ty-prompt-char">a</div>
             <div id="tyPromptHint" class="muted">scribble lowercase · 0 / 100 total reps</div>
           </div>
         </div>
         <div class="card grow-card">
-          <div class="card-title"><span>35-Token Progress (shuffled every round · click any tile to practice)</span><span id="tyProgress" class="muted">0 / 3500</span></div>
+          <div class="card-title"><span>36-Token Progress (shuffled every round · click any tile to practice)</span><span id="tyProgress" class="muted">0 / 3600</span></div>
           <div id="tyGrid" class="ty-grid"></div>
         </div>
       </div>
@@ -197,20 +200,18 @@
           <div id="tySessList" class="ty-sess-list"></div>
         </div>
         <div class="card">
-          <div class="card-title"><span>Train Streaming CTC Model (GPU)</span></div>
+          <div class="card-title"><span>Train On-Band Typing Model (nRF52832 · GPU)</span></div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
             <div style="display:flex;gap:6px">
               <input id="tyModelName" type="text" placeholder="model name (auto)" style="flex:1" />
-              <input id="tyEpochs" type="number" value="75" min="5" max="300" style="width:68px" title="Epochs" />
+              <input id="tyEpochs" type="number" value="80" min="5" max="300" style="width:68px" title="Epochs" />
             </div>
-            <select id="tyTrainTarget" title="Which model size(s) to train">
-              <option value="both" selected>Train PC (147K) + Band nRF52 (39KB) [2-GPU parallel]</option>
-              <option value="pc">Train PC only (147K · 120ms lookahead)</option>
-              <option value="band">Train Band nRF52 only (39KB int8 · 120ms lookahead)</option>
+            <select id="tyTrainTarget" title="Model target (Band-only nRF52832 default)">
+              <option value="band" selected>Band nRF52832 (39KB int8 · 160ms · Posture+Pod Hardened)</option>
             </select>
-            <button id="tyTrainBtn" class="wake" style="width:100%">⚡ Train CTC on Selected Sessions</button>
+            <button id="tyTrainBtn" class="wake" style="width:100%">⚡ Train Band CTC on Selected Sessions</button>
             <div class="ty-prog-wrap"><div id="tyTrainBar" class="ty-prog-bar"></div></div>
-            <div id="tyTrainTxt" class="muted" style="font-family:var(--mono);font-size:11px;line-height:1.4">Idle — collect ~20–100 reps/char across donnings, then train on GPU.</div>
+            <div id="tyTrainTxt" class="muted" style="font-family:var(--mono);font-size:11px;line-height:1.4">Idle — band-parity DSP, posture-balanced &amp; bad-contact hardened (~1.5 min on GPU).</div>
           </div>
         </div>
       </aside>
@@ -244,11 +245,88 @@
       </aside>
     </div>
   </section>
+
+  <!-- ================================================================ 3. Drone Control (Static Pose 2D + Accel Roll) -->
+  <section class="view" id="view-drone" hidden>
+    <div class="sb-bar">
+      <div class="sb-grp">
+        <label class="muted" style="font-size:11.5px">Model</label>
+        <select id="drModelSel"><option value="">(no drone model yet — Accel Roll still works)</option></select>
+        <button id="drInfBtn">▶ Start Live Drone</button>
+        <button id="drZeroRoll" class="wake" title="Set current forearm angle as 0° Roll (hotkey Z in 3D Sim)">⟲ Zero Roll</button>
+        <button id="drZeroCenter" title="Trim current neutral Pitch EMG output to 0">⌖ Zero Pitch</button>
+      </div>
+      <span id="drBadge" class="i2-badge" style="margin-left:auto">IDLE</span>
+    </div>
+
+    <div class="ty-split">
+      <div class="ty-main">
+        <div class="card">
+          <div class="ty-cap-bar">
+            <input id="drDonning" type="text" value="donning_1" placeholder="donning_1" style="width:110px" />
+            <input id="drNotes" type="text" placeholder="notes (optional)" style="flex:1;min-width:100px" />
+            <button id="drCapBtn" class="rec">● Start Pose Capture</button>
+            <button id="drUndo" class="small-btn" title="Undo last pose (Z / Backspace)">↶ Undo</button>
+            <button id="drSkip" class="small-btn" title="Next pose (→ / Tab)">Skip →</button>
+          </div>
+          <div class="ty-cap-meta">
+            <span id="drCapStats" class="muted">Not recording — click Start Pose Capture, then hold Space ~1s at each Pitch level</span>
+            <span id="drPromptBanner" style="font-family:var(--mono);font-weight:700;color:#38bdf8">—</span>
+          </div>
+          <div id="drSegPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+        </div>
+
+        <div class="card grow-card" style="display:flex;flex-direction:column;gap:8px;min-height:360px">
+          <div class="card-title">
+            <div style="display:flex;align-items:center;gap:6px">
+              <button id="drModeGrid" class="small-btn active">Pitch Ladder</button>
+              <button id="drModeSim" class="small-btn">🚁 3D Flight Sim</button>
+              <button id="drSimEmgBtn" class="small-btn active" hidden title="Toggle 8-channel EMG overlay in 3D Sim (M)">⚡ 8-Ch EMG</button>
+              <button id="drSimReset" class="small-btn" hidden title="Reset drone to helipad (R)">⟲ Reset</button>
+            </div>
+            <span id="drReadout" style="font-family:var(--mono);font-size:12px">PITCH 0 · ROLL 0 (0°)</span>
+          </div>
+          <div style="flex:1;position:relative;min-height:300px">
+            <canvas id="drCanvas" style="width:100%;height:100%;display:block;border-radius:8px;background:#070b12"></canvas>
+            <div id="drSimWrap" hidden style="position:absolute;inset:0">
+              <canvas id="drSimGl" style="width:100%;height:100%;display:block;border-radius:8px;background:#0d1a2e"></canvas>
+              <canvas id="drSimHud" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ty-side">
+        <div class="card">
+          <div class="card-title"><span>Saved Drone Sessions</span></div>
+          <div id="drSessList" class="ty-sess-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Train 1D Pitch Model (GPU · Pod-Drop Robust)</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+            <div style="display:flex;gap:6px">
+              <input id="drModelName" type="text" placeholder="model name (auto)" style="flex:1" />
+              <input id="drEpochs" type="number" value="100" min="10" max="400" style="width:68px" title="Epochs" />
+            </div>
+            <button id="drTrainBtn" class="wake" style="width:100%">⚡ Train Pitch Regressor</button>
+            <div class="ty-prog-wrap"><div id="drTrainBar" class="ty-prog-bar"></div></div>
+            <div id="drTrainTxt" class="muted" style="font-family:var(--mono);font-size:11px;line-height:1.4">Idle — capture 3–5 reps of the 7 Pitch levels, then train (~4s on GPU).</div>
+          </div>
+        </div>
+        <div class="card grow-card" style="overflow-y:auto">
+          <div class="card-title"><span>Live Control Tuning</span></div>
+          <div id="drTune"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
 </div>
 <div id="toasts" class="toasts"></div>
 
-<script src="/static/core.js?v=20261128p"></script>
+<script src="/static/core.js?v=20261129a"></script>
 <script src="/static/live.js?v=20261128h"></script>
-<script src="/static/typing.js?v=20261128o"></script>
+<script src="/static/typing.js?v=20261130f"></script>
+<script src="/static/drone_sim.js?v=20261130h"></script>
+<script src="/static/drone.js?v=20261130f"></script>
 </body>
 </html>

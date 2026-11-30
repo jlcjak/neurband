@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FW_VERSION "c0.1"
+#define FW_VERSION "c0.5"
 /* Status string buffer incl. NUL. A typical status is ~200 chars, the worst case ~246
  * (all counters at 10 digits, "last=err:..."); notify needs <= MTU-3 = 244, read has no limit. */
 #define STATUS_BUF_LEN 256
@@ -51,6 +51,7 @@ void imu_stop(void);
 /* ble.c */
 int ble_init(void);
 bool ble_connected(void);
+bool ble_data_notify_active(void);
 uint16_t ble_max_payload(void);
 void ble_set_status(const char *s);
 void ble_link_info(char *buf, size_t len);
@@ -59,6 +60,7 @@ void ble_link_info(char *buf, size_t len);
 void app_command(const char *cmd, size_t len); /* from the control characteristic */
 void app_on_connect(void);
 void app_on_disconnect(void);
+void app_on_hid_changed(bool enabled);
 bool app_charging(void);
 bool app_low_battery(void);
 uint16_t app_vbat_mv(void);

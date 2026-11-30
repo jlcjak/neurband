@@ -23,15 +23,15 @@ from .typing_schema import NUM_TYPING_CLASSES
 #   "pc"   : ~147K params (~0.59 MB fp32, 120 ms lookahead) — highest accuracy on host CPU
 #   "band" : ~39.8K params (~38.8 KB int8, ~10 KB RAM, 120 ms lookahead) — fits nRF52832 (512 KB Flash / 64 KB RAM)
 TYPING_PRESETS = {
-    "pc": {
-        "cnn_ch": 64, "gru_hidden": 96, "gru_layers": 2, "dropout": 0.28,
-        "lookahead": 6, "norm_type": "layer", "wd": 3e-3, "lr": 2.2e-3,
-        "label": "PC (147K)",
-    },
     "band": {
         "cnn_ch": 40, "gru_hidden": 64, "gru_layers": 1, "dropout": 0.15,
-        "lookahead": 6, "norm_type": "layer", "wd": 1e-3, "lr": 2.5e-3,
-        "label": "Band nRF52832 (39KB)",
+        "lookahead": 8, "norm_type": "layer", "wd": 1e-3, "lr": 2.5e-3,
+        "label": "Band nRF52832 (39KB · 160ms)",
+    },
+    "pc": {
+        "cnn_ch": 64, "gru_hidden": 96, "gru_layers": 2, "dropout": 0.28,
+        "lookahead": 8, "norm_type": "layer", "wd": 3e-3, "lr": 2.2e-3,
+        "label": "PC Legacy (147K)",
     },
 }
 

@@ -19,6 +19,7 @@
     wordBag: [],
     customWords: [],       // Optional user-entered word(s) to drill in word mode
     holding: false,
+    holdPointerId: null,
     gateHeld: false,
     lastFrame: null,
     text: "",
@@ -35,12 +36,14 @@
   function tokLabel(t) {
     if (t === " ") return "SPACE";
     if (t === "\b") return "⌫ BKSP";
+    if (t === "\n") return "Double tap - Enter";
     if (SCROLL_LABELS[t]) return SCROLL_LABELS[t];
     return t;
   }
   function tokShort(t) {
     if (t === " ") return "SPC";
     if (t === "\b") return "⌫";
+    if (t === "\n") return "2×↵";
     if (SCROLL_SHORT[t]) return SCROLL_SHORT[t];
     return t;
   }
@@ -76,8 +79,20 @@
     return a;
   }
 
-  function pickNextPrompt() {
+  function pickNextPrompt(forceAdvance = false) {
     const tokens = (S.status && S.status.tokens) || [];
+    if (S.capMode === "repeat" && tokens.length) {
+      S.curKind = "char";
+      const valid = tokens.some((m) => m.token === S.curPrompt);
+      if (!valid) {
+        S.curPrompt = tokens[0].token;
+      } else if (forceAdvance) {
+        const idx = tokens.findIndex((m) => m.token === S.curPrompt);
+        S.curPrompt = tokens[(idx + 1) % tokens.length].token;
+      }
+      renderPrompt();
+      return;
+    }
     if (S.capMode === "word") {
       if (S.customWords.length) {
         if (!S.wordBag.length) {
@@ -131,8 +146,9 @@
     const el = $("tyPromptChar");
     if (!el) return;
     const isWord = S.curKind === "word";
-    el.classList.toggle("word", isWord);
-    NB.setText(el, isWord ? S.curPrompt : tokLabel(S.curPrompt));
+    const dispText = isWord ? S.curPrompt : tokLabel(S.curPrompt);
+    el.classList.toggle("word", isWord || dispText.length > 8);
+    NB.setText(el, dispText);
     const tokens = (S.status && S.status.tokens) || [];
     const meta = tokens.find((m) => m.token === S.curPrompt);
     if (isWord) {
@@ -143,7 +159,14 @@
     } else {
       const c = combinedCount(S.curPrompt);
       const what = SCROLL_LABELS[S.curPrompt] ? `${SCROLL_LABELS[S.curPrompt].slice(2).toLowerCase()} gesture — ` : "";
-      NB.setText($("tyPromptHint"), `${what}${meta ? meta.hint : "scribble"} · ${c} / ${S.targetPerChar} total reps`);
+      const lockTag = S.capMode === "repeat" ? "🔒 REPEAT · " : "";
+      NB.setText($("tyPromptHint"), `${lockTag}${what}${meta ? meta.hint : "scribble"} · ${c} / ${S.targetPerChar} total reps`);
+    }
+    const lockBtn = $("tyLockChar");
+    if (lockBtn) {
+      lockBtn.classList.toggle("active", S.capMode === "repeat");
+      lockBtn.hidden = S.capMode === "word";
+      NB.setText(lockBtn, S.capMode === "repeat" ? "🔒 Locked" : "🔓 Repeat");
     }
     $("tyPromptBox").classList.toggle("holding", S.holding);
     const bar = $("tyCustomBar");
@@ -166,8 +189,10 @@
       ).join("");
       for (const tile of box.children) {
         tile.onclick = () => {
-          S.capMode = "char";
-          $("tyCapMode").value = "char";
+          if (S.capMode === "word") {
+            S.capMode = "char";
+            $("tyCapMode").value = "char";
+          }
           S.curPrompt = tile.dataset.tok;
           S.curKind = "char";
           renderPrompt();
@@ -236,6 +261,22 @@
     pickNextPrompt();
   };
 
+  function toggleRepeatChar() {
+    if (S.capMode === "repeat") {
+      S.capMode = "char";
+    } else {
+      S.capMode = "repeat";
+      S.curKind = "char";
+      const tokens = (S.status && S.status.tokens) || [];
+      if (tokens.length && !tokens.some((m) => m.token === S.curPrompt)) {
+        S.curPrompt = tokens[0].token;
+      }
+    }
+    $("tyCapMode").value = S.capMode;
+    renderPrompt();
+  }
+  if ($("tyLockChar")) $("tyLockChar").onclick = toggleRepeatChar;
+
   $("tyCapMode").onchange = (e) => {
     S.capMode = e.target.value;
     S.wordBag = [];
@@ -246,7 +287,7 @@
     renderGrid();
     renderPrompt();
   };
-  $("tySkip").onclick = () => pickNextPrompt();
+  $("tySkip").onclick = () => pickNextPrompt(true);
   $("tyUndo").onclick = () => NB.send({ action: "typing_span_undo" });
   $("tyCapBtn").onclick = () => {
     if (S.cap.active) {
@@ -260,6 +301,56 @@
       });
     }
   };
+
+  function startHold() {
+    if (!S.cap.active || S.holding) return;
+    S.holding = true;
+    NB.send({ action: "typing_span_down", text: S.curPrompt, kind: S.curKind });
+    NB.audio.chime("down");
+    renderPrompt();
+  }
+  function endHold(discard = false) {
+    if (!S.holding) return;
+    S.holding = false;
+    S.holdPointerId = null;
+    if (discard) {
+      NB.send({ action: "typing_span_up", discard: true });
+      renderPrompt();
+    } else {
+      NB.send({ action: "typing_span_up" });
+      NB.audio.chime("up");
+      pickNextPrompt();
+    }
+  }
+
+  // Touch & mouse press-and-hold on the big prompt box (phone-friendly alternative to Spacebar!)
+  const promptBox = $("tyPromptBox");
+  if (promptBox) {
+    promptBox.addEventListener("contextmenu", (e) => e.preventDefault());
+    promptBox.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      if (!S.cap.active) {
+        NB.toast("Tap ● Start Typing Capture first, then press & hold here!", "info");
+        return;
+      }
+      if (S.holding) return;
+      S.holdPointerId = e.pointerId;
+      try { promptBox.setPointerCapture(e.pointerId); } catch {}
+      startHold();
+    });
+    const finishTouch = (e, discard) => {
+      if (!S.holding || S.holdPointerId !== e.pointerId) return;
+      e.preventDefault();
+      try { promptBox.releasePointerCapture(e.pointerId); } catch {}
+      endHold(discard);
+    };
+    promptBox.addEventListener("pointerup", (e) => finishTouch(e, false));
+    promptBox.addEventListener("pointercancel", (e) => finishTouch(e, true));
+    promptBox.addEventListener("lostpointercapture", (e) => {
+      if (S.holding && S.holdPointerId === e.pointerId) endHold(false);
+    });
+  }
 
   function renderCaptureState() {
     const act = !!S.cap.active;
@@ -297,6 +388,7 @@
           <span class="ts-id">${NB.esc(shortName)} <i class="muted">${NB.esc(s.donning_id)}</i></span>
           <span class="ts-meta">${s.n_chars}c · ${s.n_words}w · ${s.duration_s}s</span>
           <button type="button" class="small-btn ty-ren-btn" data-sid="${NB.esc(s.session_id)}" data-short="${NB.esc(shortName)}" title="Rename session" style="padding:1px 5px;font-size:11px;margin-left:4px">✎</button>
+          <button type="button" class="small-btn ty-del-btn" data-sid="${NB.esc(s.session_id)}" data-short="${NB.esc(shortName)}" title="Delete session permanently" style="padding:1px 5px;font-size:11px;color:#f87171">✕</button>
         </label>`;
       }).join("");
       for (const btn of box.querySelectorAll(".ty-ren-btn")) {
@@ -308,6 +400,17 @@
           const next = window.prompt("Rename session:", cur);
           if (!next || next.trim() === cur) return;
           const res = await NB.apiSafe("POST", `/api/typing/sessions/${encodeURIComponent(sid)}/rename`, { name: next.trim() });
+          if (res && res.ok) refreshSessions();
+        };
+      }
+      for (const btn of box.querySelectorAll(".ty-del-btn")) {
+        btn.onclick = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const sid = btn.dataset.sid;
+          const label = btn.dataset.short || sid;
+          if (!window.confirm(`Delete typing session "${label}" permanently?`)) return;
+          const res = await NB.apiSafe("DELETE", `/api/typing/sessions/${encodeURIComponent(sid)}`);
           if (res && res.ok) refreshSessions();
         };
       }
@@ -346,9 +449,9 @@
     if (S.trainRunning) { await NB.apiSafe("POST", "/api/typing/train/cancel"); return; }
     const sids = Array.from($("tySessList").querySelectorAll("input:checked")).map((i) => i.value);
     if (!sids.length) { NB.toast("Select at least one typing session to train.", "warn"); return; }
-    const epochs = Number($("tyEpochs").value) || 75;
+    const epochs = Number($("tyEpochs").value) || 80;
     const model_name = $("tyModelName").value.trim() || null;
-    const target = ($("tyTrainTarget") && $("tyTrainTarget").value) || "both";
+    const target = ($("tyTrainTarget") && $("tyTrainTarget").value) || "band";
     await NB.apiSafe("POST", "/api/typing/train", { sessions: sids, epochs, model_name, target });
   };
 
@@ -356,7 +459,7 @@
     if (!st) return;
     S.trainRunning = !!st.running;
     $("tyTrainBtn").disabled = st.status === "cancelling";
-    NB.setText($("tyTrainBtn"), st.running ? (st.status === "cancelling" ? "Stopping…" : "■ Stop Training") : "⚡ Train CTC on Selected Sessions");
+    NB.setText($("tyTrainBtn"), st.running ? (st.status === "cancelling" ? "Stopping…" : "■ Stop Training") : "⚡ Train Band CTC on Selected Sessions");
     const bar = $("tyTrainBar"), txt = $("tyTrainTxt");
     if (st.running && st.progress) {
       const p = st.progress;
@@ -452,6 +555,7 @@
     } else {
       S.text = S.text.slice(0, pos) + tok + S.text.slice(pos);
       pos += tok.length;
+      if (tok === "\n") flashAction("↵ ENTER");
       NB.audio.chime("tick");
     }
     pad.value = S.text;
@@ -628,7 +732,7 @@
   });
   NB.on("header", renderCaptureState);
   NB.on("blur", () => {
-    if (S.holding) { S.holding = false; NB.send({ action: "typing_span_up", discard: true }); renderPrompt(); }
+    if (S.holding) endHold(true);
     if (S.gateHeld) { S.gateHeld = false; NB.send({ action: "typing_gate", down: false }); }
   });
 
@@ -645,21 +749,18 @@
         if (e.code === "Space") {
           e.preventDefault();
           if (down && !e.repeat && S.cap.active && !S.holding) {
-            S.holding = true;
-            NB.send({ action: "typing_span_down", text: S.curPrompt, kind: S.curKind });
-            NB.audio.chime("down");
-            renderPrompt();
+            startHold();
           } else if (!down && S.holding) {
-            S.holding = false;
-            NB.send({ action: "typing_span_up" });
-            NB.audio.chime("up");
-            pickNextPrompt();
+            endHold(false);
           }
         } else if (down && !e.repeat && (e.code === "Backspace" || e.code === "KeyZ")) {
           if (S.cap.active) { e.preventDefault(); NB.send({ action: "typing_span_undo" }); NB.audio.chime("undo"); }
         } else if (down && !e.repeat && (e.code === "ArrowRight" || e.code === "Tab")) {
           e.preventDefault();
-          pickNextPrompt();
+          pickNextPrompt(true);
+        } else if (down && !e.repeat && e.code === "KeyL" && S.capMode !== "word") {
+          e.preventDefault();
+          toggleRepeatChar();
         }
       } else if (S.sub === "live") {
         const pushMode = S.status && S.status.decoder_config && S.status.decoder_config.push_to_type;

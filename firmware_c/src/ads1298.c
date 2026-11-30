@@ -48,7 +48,7 @@ static const struct gpio_dt_spec pwdn = GPIO_DT_SPEC_GET(ADS_NODE, pwdn_gpios);
 static struct spi_config cfg_slow, cfg_fast;
 static struct gpio_callback drdy_cb;
 static void (*drdy_fn)(void);
-static bool powered;
+static bool powered, spi_suspended;
 static uint8_t chip_id;
 
 static void drdy_isr(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
@@ -113,6 +113,12 @@ int ads_init(void (*drdy_handler)(void))
 	cfg_slow = cfg_fast;
 	cfg_slow.frequency = 1000000;
 	powered = false;
+	gpio_pin_configure_dt(&drdy, GPIO_DISCONNECTED); /* avoid leakage while ADS is off */
+#if defined(CONFIG_PM_DEVICE)
+	if (pm_device_action_run(spec.bus, PM_DEVICE_ACTION_SUSPEND) == 0) {
+		spi_suspended = true;
+	}
+#endif
 	return 0;
 }
 
@@ -128,6 +134,13 @@ uint8_t ads_id(void)
 
 int ads_power_up(void)
 {
+#if defined(CONFIG_PM_DEVICE)
+	if (spi_suspended) {
+		pm_device_action_run(spec.bus, PM_DEVICE_ACTION_RESUME);
+		spi_suspended = false;
+	}
+#endif
+	gpio_pin_configure_dt(&drdy, GPIO_INPUT);
 	gpio_pin_set_dt(&start, 0);
 	gpio_pin_set_dt(&pwdn, 0); /* PWDN and RESET high: oscillator and reference start (9.3.2.2) */
 	powered = true;
@@ -154,6 +167,12 @@ void ads_power_down(void)
 	gpio_pin_interrupt_configure_dt(&drdy, GPIO_INT_DISABLE);
 	gpio_pin_set_dt(&start, 0);
 	gpio_pin_set_dt(&pwdn, 1); /* 9.3.2.2: all circuitry off; RESET low also clears registers */
+	gpio_pin_configure_dt(&drdy, GPIO_DISCONNECTED); /* DRDY floats with the chip off */
+#if defined(CONFIG_PM_DEVICE)
+	if (!spi_suspended && pm_device_action_run(spec.bus, PM_DEVICE_ACTION_SUSPEND) == 0) {
+		spi_suspended = true;
+	}
+#endif
 	powered = false;
 }
 
@@ -244,7 +263,9 @@ void ads_stream_stop(void)
 
 int ads_read_frame(uint8_t frame[ADS_FRAME_BYTES])
 {
-	static const uint8_t zeros[ADS_FRAME_BYTES]; /* DIN low for the whole read (9.4.1.3) */
+	/* Must live in RAM (not const/flash): nRF52 EasyDMA cannot read from flash, otherwise
+	 * spi_nrfx_spim splits every 27-byte frame into 4x 8-byte bounce-buffered transfers. */
+	static uint8_t zeros[ADS_FRAME_BYTES]; /* DIN low for the whole read (9.4.1.3) */
 
 	return xfer(&cfg_fast, zeros, frame, ADS_FRAME_BYTES);
 }

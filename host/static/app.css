@@ -455,8 +455,9 @@ button.invalidate kbd { margin-left: 6px; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   padding: 22px 16px; border-radius: 12px; background: #0a0f18; border: 2px solid var(--border2);
   transition: border-color .1s, box-shadow .1s, background .1s;
+  cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.ty-prompt.holding { border-color: #38bdf8; background: rgba(56,189,248,0.10); box-shadow: 0 0 0 3px rgba(56,189,248,0.22); }
+.ty-prompt.holding { border-color: #38bdf8; background: rgba(56,189,248,0.16); box-shadow: 0 0 0 3px rgba(56,189,248,0.28); }
 .ty-prompt-k { font-size: 11px; letter-spacing: .8px; color: var(--muted); font-weight: 700; }
 .ty-prompt-char { font-family: var(--mono); font-size: 72px; font-weight: 800; line-height: 1.05; color: #f8fafc; user-select: none; }
 .ty-prompt-char.word { font-size: 42px; letter-spacing: 2px; }
@@ -482,3 +483,18 @@ button.invalidate kbd { margin-left: 6px; }
   font-family: var(--mono); font-size: 22px; line-height: 1.5; outline: none;
 }
 .ty-pad:focus { border-color: var(--accent); }
+
+/* ---------------------------------------------------------------- Mobile / Phone responsive layout */
+@media (max-width: 860px) {
+  body, .app { height: auto; min-height: 100dvh; overflow-y: auto; }
+  .view { overflow-y: auto; }
+  .topbar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  .topbar .pills { display: none; }
+  .ty-split { flex-direction: column; overflow: visible; padding: 8px; }
+  .ty-main, .ty-side { width: 100%; overflow: visible; }
+  .ty-cap-meta { flex-wrap: wrap; }
+  .ty-prompt { min-height: 190px; padding: 28px 16px; }
+  .ty-prompt-char { font-size: 80px; }
+  .ty-prompt-char.word { font-size: 38px; }
+  .ty-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+}

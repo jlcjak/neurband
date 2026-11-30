@@ -205,7 +205,7 @@
 const $ = (id) => document.getElementById(id);
 const S = { status: null, ws: null, recStartMs: 0, recTick: null };
 const SCROLL_LABELS = { "←": "← SCROLL LEFT", "→": "→ SCROLL RIGHT", "↑": "↑ SCROLL UP", "↓": "↓ SCROLL DOWN" };
-function tokLabel(t) { return t === " " ? "SPACE" : t === "\b" ? "⌫ BKSP" : (SCROLL_LABELS[t] || t); }
+function tokLabel(t) { return t === " " ? "SPACE" : t === "\b" ? "⌫ BKSP" : t === "\n" ? "↵ ENTER" : (SCROLL_LABELS[t] || t); }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
 // Build 8 EMG bars

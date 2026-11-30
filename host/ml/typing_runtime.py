@@ -5,6 +5,7 @@ import datetime
 import re
 import json
 import math
+import shutil
 import threading
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -50,6 +51,7 @@ class TinyCharLM:
             "p": 1.9, "b": 1.5, "v": 1.0, "k": 0.8, "j": 0.15, "x": 0.15, "q": 0.10, "z": 0.08,
             " ": 14.0, "\b": 1.2, ".": 1.2, ",": 1.0, "!": 0.8,
             "←": 1.0, "→": 1.0, "↑": 1.0, "↓": 1.0,
+            "\n": 1.2,
         }
         self.uni = np.full(NUM_TYPING_CLASSES, -4.0, dtype=np.float32)
         tot = sum(freq.values())
@@ -66,8 +68,10 @@ class TinyCharLM:
         # Strong 'q' -> 'u' prior, and space after '.' / ',' / '!'
         self.bi[TOKEN_TO_IDX["q"], TOKEN_TO_IDX["u"]] = 2.0
         self.bi[TOKEN_TO_IDX["."], TOKEN_TO_IDX[" "]] = 1.1
+        self.bi[TOKEN_TO_IDX["."], TOKEN_TO_IDX["\n"]] = 0.7
         self.bi[TOKEN_TO_IDX[","], TOKEN_TO_IDX[" "]] = 1.1
         self.bi[TOKEN_TO_IDX["!"], TOKEN_TO_IDX[" "]] = 1.1
+        self.bi[TOKEN_TO_IDX["!"], TOKEN_TO_IDX["\n"]] = 0.7
 
     def score_probs(self, probs: np.ndarray, prev_idx: int, weight: float) -> np.ndarray:
         """Return LM-adjusted probabilities over non-blank tokens (blank prob stays untouched)."""
@@ -218,6 +222,14 @@ class TypingSessionStore:
         self.save_labels(new_id, lbl)
         return {"old_id": old_id, "session_id": new_id, "donning_id": lbl.get("donning_id", new_id)}
 
+    def delete_session(self, sid: str) -> bool:
+        """Delete a typing session directory permanently."""
+        d = (self.root / sid).resolve()
+        if d.parent != self.root.resolve() or not d.is_dir():
+            return False
+        shutil.rmtree(d)
+        return True
+
 
 class TypingRuntime:
     """Streaming 50 Hz CTC typing inference + model management + async RTX 3090 training."""
@@ -323,6 +335,7 @@ class TypingRuntime:
             self.model_meta = meta
             self._mean = mean
             self._std = std
+            self.extractor.set_band_dsp(meta.get("dsp") == "band_v2")
             self._reset_decoder_state()
         return meta
 
@@ -338,16 +351,16 @@ class TypingRuntime:
     def start_training_async(
         self,
         session_ids: List[str],
-        epochs: int = 75,
+        epochs: int = 80,
         model_name: Optional[str] = None,
-        target: str = "both",
+        target: str = "band",
         on_update: Optional[Callable[[dict], None]] = None,
     ) -> dict:
         from .typing_trainer import train_typing_model
 
         if self.train_state.get("running"):
             raise RuntimeError("A typing training job is already running")
-        target = target if target in ("both", "pc", "band") else "both"
+        target = target if target in ("both", "pc", "band") else "band"
         presets = ["pc", "band"] if target == "both" else [target]
         self._train_cancel = threading.Event()
         cancel = self._train_cancel

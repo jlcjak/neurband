@@ -20,3 +20,4 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(neurband_c)
 
 target_sources(app PRIVATE src/main.c src/ble.c src/acq.c src/ads1298.c src/dsp.c src/imu.c)
+target_sources_ifdef(CONFIG_BT_SMP app PRIVATE src/typing_nn.c src/hid_kbd.c)

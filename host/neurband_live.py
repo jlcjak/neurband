@@ -73,6 +73,7 @@ from ml.runtime import MLRuntime, SessionStore  # noqa: E402
 from ml.schema import CLASS_BY_NAME, MODELS_DIR, SESSIONS_DIR  # noqa: E402
 from ml.typing_runtime import TypingDecoderConfig, TypingRuntime  # noqa: E402
 from ml.typing_schema import CAPTURE_TOKENS, TYPING_MODELS_DIR, TYPING_SESSIONS_DIR  # noqa: E402
+from ml.drone_ml import DRONE_MODELS_DIR, DRONE_POSES, DRONE_SESSIONS_DIR, DroneControlConfig, DroneRuntime  # noqa: E402
 
 HTML_PATH = HERE / "neurband_live.html"
 STATIC_DIR = HERE / "static"
@@ -463,6 +464,115 @@ class TypingCaptureSession:
         return None
 
 
+class DroneCaptureSession:
+    """Labeled static-pose EMG capture session for Drone Control (2D yaw/pitch grid)."""
+
+    def __init__(self, hub, sid: str, sdir: Path, donning_id: str, notes: str = ""):
+        self.hub = hub
+        self.sid, self.sdir = sid, sdir
+        mains = float(hub.settings["notch"] or 50.0)
+        self.recorder = Recorder(mains=mains)
+        self.meta = {
+            "session_id": sid, "donning_id": donning_id, "notes": notes,
+            "transport": "sim" if hub.args.sim else "ble",
+            "hand": "right", "mains": mains, "app": "neurband_live drone_capture",
+        }
+        self.doc = {
+            "version": 1, "session_id": sid, "donning_id": donning_id, "notes": notes,
+            "created": now_iso(), "rate_hz": int(hub.rate), "duration_s": 0.0,
+            "spans": [],
+        }
+        self.active = None
+        self.next_id = 1
+        self.started_mono = time.monotonic()
+
+    @property
+    def stream_path(self) -> Path:
+        return self.sdir / "stream.npz"
+
+    def sample_now(self):
+        t = time.monotonic()
+        s = self.recorder.clock.sample_at(t)
+        return s if s is not None else self.hub.clock.sample_at(t)
+
+    def stats(self):
+        pose_counts = {p["id"]: 0 for p in DRONE_POSES}
+        seg_counts = {k: 0 for k in ("center", "up", "down", "left", "right", "circle_ccw")}
+        n_spans = 0
+        for sp in self.doc["spans"]:
+            if sp.get("discarded"):
+                continue
+            pid = str(sp.get("pose_id", ""))
+            if pid in pose_counts:
+                pose_counts[pid] += 1
+            seg = str(sp.get("segment", ""))
+            if seg in seg_counts:
+                seg_counts[seg] += 1
+            n_spans += 1
+        dur = self.recorder.n / (self.recorder.rate or self.hub.rate)
+        self.doc["duration_s"] = round(dur, 3)
+        return {
+            "session_id": self.sid, "donning_id": self.doc["donning_id"],
+            "duration_s": round(dur, 1), "n_spans": n_spans,
+            "pose_counts": pose_counts, "seg_counts": seg_counts, "active_span": self.active,
+        }
+
+    def snapshot(self):
+        return {"type": "drone_capture", "active": True, "spans": self.doc["spans"][-40:], **self.stats()}
+
+    def save_labels(self):
+        try:
+            self.hub.drone_runtime.sessions.save_labels(self.sid, self.doc)
+            return True
+        except OSError as e:
+            self.hub.toast("err", f"Failed to write drone_labels.json: {e}")
+            return False
+
+    def open_span(self, pose_id: str, yaw: int, pitch: int, kind: str = "sweep", segment: str = ""):
+        if self.active is not None:
+            self.close_span(discard=True)
+        s = self.sample_now()
+        if s is None:
+            return None
+        sp = {
+            "id": f"dsp_{self.next_id:04d}", "kind": str(kind or "sweep"),
+            "segment": str(segment or pose_id), "pose_id": str(pose_id),
+            "yaw": int(yaw), "pitch": int(pitch),
+            "start_sample": int(s), "end_sample": int(s), "discarded": False,
+        }
+        self.next_id += 1
+        self.active = sp
+        return sp
+
+    def close_span(self, discard: bool = False, laps: float = 1.0):
+        sp = self.active
+        if sp is None:
+            return None
+        s = self.sample_now()
+        rate = self.recorder.rate or self.hub.rate
+        min_len = int(0.15 * rate)
+        sp["end_sample"] = int(max(s if s is not None else sp["start_sample"], sp["start_sample"] + min_len))
+        sp["duration_s"] = round((sp["end_sample"] - sp["start_sample"]) / max(rate, 1.0), 3)
+        if sp.get("segment") == "circle_ccw":
+            sp["laps"] = round(float(laps), 3)
+        sp["discarded"] = bool(discard)
+        sp["created"] = now_iso()
+        self.active = None
+        self.doc["spans"].append(sp)
+        self.save_labels()
+        return sp
+
+    def undo(self):
+        if self.active:
+            return self.close_span(discard=True)
+        for sp in reversed(self.doc["spans"]):
+            if not sp.get("discarded"):
+                sp["discarded"] = True
+                self.save_labels()
+                return sp
+        return None
+
+
 class ReviewSession:
     """Synchronized Sandbox review session: raw EMG/IMU + 50 Hz FSM trace + drawboard video + mic audio."""
 
@@ -750,6 +860,14 @@ class LiveHub:
                 break
             except Exception:
                 continue
+        self.drone_capture = None
+        self.drone_runtime = DroneRuntime(emg_fs=2000.0, mains_hz=50.0)
+        for m in self.drone_runtime.list_models():
+            try:
+                self.drone_runtime.load_model(m["model_id"])
+                break
+            except Exception:
+                continue
         self.ml_error = None
         # stream bookkeeping
         self.clock = MarkerClock()
@@ -768,6 +886,7 @@ class LiveHub:
         self.imu_pending, self.imu_first = [], 0
         self.infer_pending = []
         self.typing_pending = []
+        self.drone_pending = []
         self._ble_lock = asyncio.Lock()
         self._expect_disconnect = False
         self._replay_task = None
@@ -925,6 +1044,9 @@ class LiveHub:
             t_outs = self.typing_runtime.push_emg(volts, int(s0))
             if t_outs:
                 self.typing_pending.extend(t_outs)
+            d_outs = self.drone_runtime.push_emg(volts, int(s0))
+            if d_outs:
+                self.drone_pending.extend(d_outs)
         except Exception as e:  # never kill the BLE callback
             self._ml_fail(e)
 
@@ -935,6 +1057,7 @@ class LiveHub:
         try:
             self.runtime.push_imu(rows, samples)
             self.typing_runtime.push_imu(rows, samples)
+            self.drone_runtime.push_imu(rows, samples)
         except Exception as e:
             self._ml_fail(e)
 
@@ -970,6 +1093,8 @@ class LiveHub:
             self.capture.recorder.add(p)
         if self.typing_capture is not None:
             self.typing_capture.recorder.add(p)
+        if self.drone_capture is not None:
+            self.drone_capture.recorder.add(p)
         if self.review is not None:
             self.review.recorder.add(p)
         q = to_pods(p)
@@ -1011,6 +1136,7 @@ class LiveHub:
             self.imu_pending.clear()
             self.infer_pending.clear()
             self.typing_pending.clear()
+            self.drone_pending.clear()
             return
         if self.emg_pending:
             arr = np.concatenate(self.emg_pending, axis=0).astype("<f4", copy=False)
@@ -1030,6 +1156,9 @@ class LiveHub:
         if self.typing_pending:
             tframes, self.typing_pending = self.typing_pending, []
             await self.broadcast_json({"type": "typing_frames", "frames": tframes})
+        if self.drone_pending:
+            dframes, self.drone_pending = self.drone_pending, []
+            await self.broadcast_json({"type": "drone_frames", "frames": dframes})
 
         now = time.monotonic()
         if now - self._last_psd_t < 0.25:
@@ -1144,6 +1273,8 @@ class LiveHub:
             await self.stop_capture(reason)
         if self.typing_capture is not None:
             await self.stop_typing_capture(reason)   # no data is coming: do not keep labelling against an extrapolated clock
+        if self.drone_capture is not None:
+            await self.stop_drone_capture(reason)
         if self.review is not None:
             await self.stop_review(reason=reason)
         if self.recording:
@@ -1782,6 +1913,82 @@ class LiveHub:
             else:
                 self.toast("err", f"Typing training failed: {state.get('error')}")
 
+    # ------------------------------------------------------------------ drone capture & training
+    def drone_capture_snapshot(self):
+        return self.drone_capture.snapshot() if self.drone_capture else {"type": "drone_capture", "active": False}
+
+    async def start_drone_capture(self, donning_id=None, notes=""):
+        if self.drone_capture is not None:
+            self.toast("warn", "A drone capture session is already running.")
+            return
+        if self.ble_state not in ("streaming", "replay"):
+            self.toast("warn", "Start streaming from the band before capturing drone poses.")
+            return
+        don = (donning_id or "").strip() or "donning_1"
+        sid, sdir = self.drone_runtime.sessions.create_session_dir(don)
+        dcap = DroneCaptureSession(self, sid, sdir, don, notes or "")
+        dcap.save_labels()
+        self.drone_capture = dcap
+        await self.broadcast_json(dcap.snapshot())
+        self.push_state()
+        self.toast("ok", f"Drone capture started: {sid} — hold Space while holding each wrist pose!")
+
+    async def stop_drone_capture(self, reason="stopped"):
+        dcap = self.drone_capture
+        if dcap is None:
+            return
+        self.drone_capture = None
+        if dcap.active is not None:
+            dcap.close_span(discard=True)
+        dcap.stats()
+        dcap.save_labels()
+        try:
+            snap = snapshot_recorder(dcap.recorder)
+            await asyncio.to_thread(save_stream_atomic, snap, dcap.stream_path, dcap.meta)
+        except Exception as e:
+            self.toast("err", f"Failed to save drone stream.npz: {e}")
+        await self.broadcast_json({"type": "drone_capture", "active": False, "ended": dcap.sid, "reason": reason})
+        await self.broadcast_json(self.drone_runtime.status_snapshot())
+        await self.broadcast_json({"type": "drone_sessions_changed"})
+        self.push_state()
+        self.toast("ok", f"Drone session saved: {dcap.sid} ({dcap.stats()['n_spans']} poses)")
+
+    async def drone_capture_action(self, act: str, data: dict):
+        dcap = self.drone_capture
+        if dcap is None:
+            return
+        if act == "drone_span_down":
+            sp = dcap.open_span(
+                str(data.get("pose_id") or data.get("segment") or "center"),
+                int(data.get("yaw", 0)), int(data.get("pitch", 0)),
+                kind=str(data.get("kind") or "sweep"),
+                segment=str(data.get("segment") or data.get("pose_id") or "center"),
+            )
+            if sp:
+                await self.broadcast_json({"type": "drone_span", "op": "open", "span": sp, **dcap.stats()})
+        elif act == "drone_span_up":
+            sp = dcap.close_span(discard=bool(data.get("discard", False)), laps=float(data.get("laps", 1.0)))
+            if sp:
+                await self.broadcast_json({"type": "drone_span", "op": "close", "span": sp, **dcap.stats()})
+        elif act == "drone_span_undo":
+            sp = dcap.undo()
+            if sp:
+                await self.broadcast_json({"type": "drone_span", "op": "undo", "span": sp, **dcap.stats()})
+
+    def on_drone_train_update(self, state):
+        self.loop.call_soon_threadsafe(self._drone_train_update_main, dict(state))
+
+    def _drone_train_update_main(self, state):
+        self.spawn(self.broadcast_json({"type": "drone_train", "state": state}))
+        if state.get("status") in ("done", "error"):
+            self.spawn(self.broadcast_json(self.drone_runtime.status_snapshot()))
+            self.spawn(self.broadcast_json({"type": "drone_models_changed"}))
+            if state.get("status") == "done":
+                r = state.get("result") or {}
+                self.toast("ok", f"Drone model ready: {r.get('model_id')} — MAE {r.get('val_mae')}, R² {r.get('val_r2')}")
+            else:
+                self.toast("err", f"Drone training failed: {state.get('error')}")
+
 
 # ====================================================================== HTTP
 def _json_response(obj, status=200):
@@ -2181,6 +2388,21 @@ async def api_typing_session_rename(request):
     return _json_response({"ok": True, **res})
 
 
+async def api_typing_session_delete(request):
+    hub = _hub(request)
+    sid = _safe_id(request.match_info["sid"], "typing session id")
+    if hub.typing_capture and hub.typing_capture.sid == sid:
+        raise ApiError(409, "cannot delete a session while it is recording")
+    if hub.typing_runtime.train_state.get("running"):
+        raise ApiError(409, "cannot delete a session while training is running")
+    if not hub.typing_runtime.sessions.delete_session(sid):
+        raise ApiError(404, f"typing session {sid} not found")
+    await hub.broadcast_json({"type": "typing_sessions_changed"})
+    await hub.broadcast_json(hub.typing_runtime.status_snapshot())
+    hub.toast("ok", f"Deleted typing session {sid}")
+    return _json_response({"ok": True, "deleted": sid})
+
+
 async def api_typing_models(request):
     return _json_response({"models": _hub(request).typing_runtime.list_models()})
 
@@ -2222,7 +2444,7 @@ async def api_typing_train(request):
         if hub.typing_capture and hub.typing_capture.sid == s:
             raise ApiError(409, f"typing session {s} is still recording")
     try:
-        epochs = int(body.get("epochs", 75))
+        epochs = int(body.get("epochs", 80))
     except (TypeError, ValueError):
         raise ApiError(400, "epochs must be an integer")
     if not 1 <= epochs <= 400:
@@ -2232,7 +2454,7 @@ async def api_typing_train(request):
         name = _safe_id(name, "typing model name")
         if (TYPING_MODELS_DIR / name).exists():
             raise ApiError(409, f"typing model {name} already exists")
-    target = str(body.get("target") or "both").strip().lower()
+    target = str(body.get("target") or "band").strip().lower()
     if target not in ("both", "pc", "band"):
         raise ApiError(400, "target must be 'both', 'pc', or 'band'")
     if hub.typing_runtime.train_state.get("running"):
@@ -2263,6 +2485,134 @@ async def api_typing_decoder(request):
     return _json_response({"decoder_config": cfg})
 
 
+async def api_drone_sessions(request):
+    hub = _hub(request)
+    return _json_response({
+        "sessions": hub.drone_runtime.sessions.list_sessions(),
+        "total_pose_counts": hub.drone_runtime.sessions.total_pose_counts(),
+    })
+
+
+async def api_drone_models(request):
+    return _json_response({"models": _hub(request).drone_runtime.list_models()})
+
+
+async def api_drone_model_load(request):
+    hub = _hub(request)
+    mid = _safe_id(request.match_info["mid"], "drone model id")
+    try:
+        meta = hub.drone_runtime.load_model(mid)
+    except FileNotFoundError:
+        raise ApiError(404, f"drone model {mid} not found")
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    return _json_response({"ok": True, "model_id": mid, "meta": meta})
+
+
+async def api_drone_session_delete(request):
+    hub = _hub(request)
+    sid = _safe_id(request.match_info["sid"], "drone session id")
+    if hub.drone_capture and hub.drone_capture.sid == sid:
+        raise ApiError(409, f"drone session {sid} is currently recording")
+    if not hub.drone_runtime.sessions.delete_session(sid):
+        raise ApiError(404, f"drone session {sid} not found")
+    await hub.broadcast_json({"type": "drone_sessions_changed"})
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    return _json_response({"ok": True, "deleted": sid})
+
+
+async def api_drone_session_rename(request):
+    hub = _hub(request)
+    sid = _safe_id(request.match_info["sid"], "drone session id")
+    if hub.drone_capture and hub.drone_capture.sid == sid:
+        raise ApiError(409, f"drone session {sid} is currently recording")
+    body = await _body(request)
+    new_name = str(body.get("new_name") or "").strip()
+    try:
+        new_sid = hub.drone_runtime.sessions.rename_session(sid, new_name)
+    except ValueError as e:
+        raise ApiError(400, str(e))
+    except FileNotFoundError as e:
+        raise ApiError(404, str(e))
+    except FileExistsError as e:
+        raise ApiError(409, str(e))
+    await hub.broadcast_json({"type": "drone_sessions_changed"})
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    return _json_response({"ok": True, "old_id": sid, "session_id": new_sid})
+
+
+async def api_drone_train(request):
+    hub = _hub(request)
+    body = await _body(request)
+    sids = body.get("sessions") or []
+    if not sids:
+        # Default to all completed saved drone sessions
+        sids = [
+            s["session_id"] for s in hub.drone_runtime.sessions.list_sessions()
+            if not (hub.drone_capture and hub.drone_capture.sid == s["session_id"]) and s.get("n_spans", 0) > 0
+        ]
+    if not isinstance(sids, list) or not sids:
+        raise ApiError(400, "no saved drone sessions with sweeps found")
+    sids = [_safe_id(str(s), "drone session id") for s in sids]
+    for s in sids:
+        if not (DRONE_SESSIONS_DIR / s / "stream.npz").exists():
+            raise ApiError(404, f"drone session {s} has no stream.npz")
+        if hub.drone_capture and hub.drone_capture.sid == s:
+            raise ApiError(409, f"drone session {s} is still recording")
+    epochs = int(body.get("epochs", 100))
+    if not 1 <= epochs <= 400:
+        raise ApiError(400, "epochs must be 1..400")
+    name = (body.get("model_name") or body.get("name") or "").strip() or None
+    if name is not None:
+        name = _safe_id(name, "drone model name")
+    if hub.drone_runtime.train_state.get("running"):
+        raise ApiError(409, "a drone training job is already running")
+    state = hub.drone_runtime.start_training_async(
+        sids, epochs=epochs, model_name=name, on_update=hub.on_drone_train_update,
+    )
+    await hub.broadcast_json({"type": "drone_train", "state": state})
+    return _json_response(state)
+
+
+async def api_drone_inference(request):
+    hub = _hub(request)
+    body = await _body(request)
+    mid = (body.get("model_id") or "").strip()
+    if mid and mid != hub.drone_runtime.model_id:
+        try:
+            hub.drone_runtime.load_model(_safe_id(mid, "drone model id"))
+        except FileNotFoundError:
+            raise ApiError(404, f"drone model {mid} not found")
+    en = bool(body.get("enabled"))
+    if en and not hub.drone_runtime.enabled:
+        hub.drone_runtime.reset_stream(emg_fs=float(hub.rate), mains_hz=float(hub.settings["notch"] or 50.0))
+    hub.drone_runtime.enabled = en
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    return _json_response({"enabled": en, "model_id": hub.drone_runtime.model_id})
+
+
+async def api_drone_zero_roll(request):
+    hub = _hub(request)
+    z = hub.drone_runtime.zero_roll()
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    hub.toast("ok", f"Zeroed accelerometer roll at {z}°")
+    return _json_response({"ok": True, "roll_zero_deg": z})
+
+
+async def api_drone_zero_center(request):
+    hub = _hub(request)
+    yz, pz = hub.drone_runtime.zero_center()
+    hub.toast("ok", f"Zeroed center EMG trim ({yz:+.1f}, {pz:+.1f})")
+    return _json_response({"ok": True, "yaw_zero": yz, "pitch_zero": pz})
+
+
+async def api_drone_config(request):
+    hub = _hub(request)
+    patch = _coerce_patch(await _body(request), DroneControlConfig().to_dict())
+    cfg = hub.drone_runtime.update_config(patch)
+    await hub.broadcast_json(hub.drone_runtime.status_snapshot())
+    return _json_response({"config": cfg})
+
+
 async def ws_handler(request):
     hub = _hub(request)
     ws = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=20.0)
@@ -2277,6 +2627,9 @@ async def ws_handler(request):
         await ws.send_str(dumps(hub.typing_runtime.status_snapshot()))
         await ws.send_str(dumps(hub.typing_capture_snapshot()))
         await ws.send_str(dumps({"type": "typing_train", "state": hub.typing_runtime.train_state}))
+        await ws.send_str(dumps(hub.drone_runtime.status_snapshot()))
+        await ws.send_str(dumps(hub.drone_capture_snapshot()))
+        await ws.send_str(dumps({"type": "drone_train", "state": hub.drone_runtime.train_state}))
         async for msg in ws:
             if msg.type != WSMsgType.TEXT:
                 continue
@@ -2317,6 +2670,12 @@ async def ws_handler(request):
                 ev = hub.typing_runtime.set_gate(bool(data.get("down")))
                 if ev:
                     await hub.broadcast_json({"type": "typing_emit", **ev})
+            elif act == "drone_cap_start":
+                hub.spawn(hub.start_drone_capture(data.get("donning_id"), data.get("notes")))
+            elif act == "drone_cap_stop":
+                hub.spawn(hub.stop_drone_capture("stopped by user"))
+            elif act in ("drone_span_down", "drone_span_up", "drone_span_undo"):
+                await hub.drone_capture_action(act, data)
             elif act == "replay":
                 try:
                     hub.spawn(hub.start_replay(_replay_path(data.get("id"))))
@@ -2399,6 +2758,7 @@ def build_app(args):
     r.add_post("/api/review/{rid}/transcribe", api_review_transcribe)
     r.add_get("/api/typing/sessions", api_typing_sessions)
     r.add_post("/api/typing/sessions/{sid}/rename", api_typing_session_rename)
+    r.add_delete("/api/typing/sessions/{sid}", api_typing_session_delete)
     r.add_get("/api/typing/models", api_typing_models)
     r.add_post("/api/typing/models/{mid}/load", api_typing_model_load)
     r.add_get("/api/typing/train", api_typing_train_get)
@@ -2406,6 +2766,16 @@ def build_app(args):
     r.add_post("/api/typing/train/cancel", api_typing_train_cancel)
     r.add_post("/api/typing/inference", api_typing_inference)
     r.add_post("/api/typing/decoder", api_typing_decoder)
+    r.add_get("/api/drone/sessions", api_drone_sessions)
+    r.add_delete("/api/drone/sessions/{sid}", api_drone_session_delete)
+    r.add_post("/api/drone/sessions/{sid}/rename", api_drone_session_rename)
+    r.add_get("/api/drone/models", api_drone_models)
+    r.add_post("/api/drone/models/{mid}/load", api_drone_model_load)
+    r.add_post("/api/drone/train", api_drone_train)
+    r.add_post("/api/drone/inference", api_drone_inference)
+    r.add_post("/api/drone/zero_roll", api_drone_zero_roll)
+    r.add_post("/api/drone/zero_center", api_drone_zero_center)
+    r.add_post("/api/drone/config", api_drone_config)
     r.add_post("/api/sim/drop", api_sim_drop)
     app.on_startup.append(on_startup)
     app.on_shutdown.append(on_shutdown)

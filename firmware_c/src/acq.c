@@ -12,12 +12,19 @@
 #include "ads1298.h"
 #include "app.h"
 #include "dsp.h"
+#include "hid_kbd.h"
 #include "packet.h"
+#include "typing_nn.h"
 
 LOG_MODULE_REGISTER(acq, LOG_LEVEL_INF);
 
-#define RING_N 64  /* frames: 16 ms at 4 kSPS */
-#define PKTQ_N 20  /* packets: ~140 ms of the default stream (RAM: 64 KB total) */
+#if defined(CONFIG_BT_SMP)
+#define RING_N 128 /* frames: 32 ms at 4 kSPS (plenty of headroom for 50 Hz on-band NN hops) */
+#define PKTQ_N 4   /* trimmed to leave RAM for on-band Typing CTC + BLE HID */
+#else
+#define RING_N 32  /* frames: 8 ms at 4 kSPS */
+#define PKTQ_N 10  /* packets: ~130 ms of BLE TX buffering at 2 kSPS */
+#endif
 
 struct frame {
 	uint32_t idx; /* ADS conversion index since start (counts missed DRDYs too) */
@@ -31,6 +38,7 @@ struct pkt_item {
 static struct frame ring[RING_N];
 static atomic_t ring_head, ring_tail; /* single producer (acq), single consumer (proc) */
 K_MSGQ_DEFINE(pkt_q, sizeof(struct pkt_item), PKTQ_N, 4);
+static K_MUTEX_DEFINE(pktq_mtx);
 static K_SEM_DEFINE(drdy_sem, 0, K_SEM_MAX_LIMIT);
 static K_SEM_DEFINE(proc_sem, 0, K_SEM_MAX_LIMIT);
 static K_MUTEX_DEFINE(ads_mtx);
@@ -128,6 +136,7 @@ static uint8_t common_flags(void)
 static void queue_packet(struct pkt_item *p, uint8_t type, uint8_t n, uint32_t sample,
 			 uint8_t flags, uint8_t lp, uint8_t ln, uint16_t body_len)
 {
+	k_mutex_lock(&pktq_mtx, K_FOREVER);
 	struct pkt_hdr h = {
 		.seq = sys_cpu_to_le16((uint16_t)atomic_inc(&seq)),
 		.sample = sys_cpu_to_le32(sample),
@@ -144,6 +153,7 @@ static void queue_packet(struct pkt_item *p, uint8_t type, uint8_t n, uint32_t s
 	if (k_msgq_put(&pkt_q, p, K_NO_WAIT) != 0) {
 		atomic_inc(&drops); /* seq already advanced: the host sees the gap */
 	}
+	k_mutex_unlock(&pktq_mtx);
 }
 
 void acq_queue_packet(uint8_t type, uint8_t n, uint32_t sample, uint8_t flags, uint8_t lp,
@@ -272,14 +282,27 @@ static void process(const struct frame *f)
 		int16_t out[8];
 
 		if (dsp_push(x, f->idx, true, out, &clip)) {
-			for (int c = 0; c < 8; c++) {
-				out[c] = (int16_t)sys_cpu_to_le16(out[c]);
+			if (ble_data_notify_active()) {
+				for (int c = 0; c < 8; c++) {
+					out[c] = (int16_t)sys_cpu_to_le16(out[c]);
+				}
+				add_sample(f->idx >> 1, out, clip);
 			}
-			add_sample(f->idx >> 1, out, clip);
 		}
 	} else {
-		dsp_push(x, f->idx, false, NULL, &clip); /* DC tracker only, for diagnostics */
-		add_sample(f->idx, &d[3], 0);
+#if defined(CONFIG_BT_SMP)
+		if (hid_kbd_active()) {
+			uint8_t tok = typing_nn_push_emg_i32(x, cfg.gain);
+
+			if (tok) {
+				hid_kbd_send_token(tok);
+			}
+		}
+#endif
+		if (ble_data_notify_active()) {
+			dsp_push(x, f->idx, false, NULL, &clip); /* DC tracker only, for diagnostics */
+			add_sample(f->idx, &d[3], 0);
+		}
 	}
 	if (++diag_count >= cfg_ads_rate(&cfg)) { /* once per second */
 		diag_count = 0;
@@ -306,9 +329,11 @@ static void proc_thread(void *a, void *b, void *c)
 	}
 }
 
-/* acq above BT host threads; the radio ISRs still preempt it (frame read is ~40 us) */
+/* acq above BT host threads (frame read is ~35 us). Keep proc_tid below app_wq (1),
+ * BLE tx_tid (2) and imu_tid (3) so control commands (stop/disconnect) and BLE TX
+ * can never be starved by DSP. */
 K_THREAD_DEFINE(acq_tid, 1024, acq_thread, NULL, NULL, NULL, K_PRIO_COOP(2), 0, 0);
-K_THREAD_DEFINE(proc_tid, 1536, proc_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(1), K_FP_REGS, 0);
+K_THREAD_DEFINE(proc_tid, 1536, proc_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(4), K_FP_REGS, 0);
 
 int acq_init(void)
 {
@@ -327,8 +352,18 @@ int acq_start(uint16_t max_payload)
 	n_max = MIN((max_payload - PKT_HDR_LEN) / bps,
 		    cfg.fmt == FMT_I16 ? PKT_I16_MAX_SAMPLES : PKT_I24_MAX_SAMPLES);
 	if (max_payload <= PKT_HDR_LEN || n_max == 0) {
-		return -EMSGSIZE; /* ATT MTU too small for even one sample */
+#if defined(CONFIG_BT_SMP)
+		if (!hid_kbd_active()) {
+			return -EMSGSIZE; /* ATT MTU too small for raw streaming */
+		}
+		n_max = 1;
+#else
+		return -EMSGSIZE; /* ATT MTU too small for raw streaming */
+#endif
 	}
+#if defined(CONFIG_BT_SMP)
+	typing_nn_reset();
+#endif
 	k_msgq_purge(&pkt_q);
 	atomic_set(&ring_head, 0);
 	atomic_set(&ring_tail, 0);

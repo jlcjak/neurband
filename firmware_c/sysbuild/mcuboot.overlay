@@ -1,0 +1,39 @@
+/* Neurband rev C MCUboot overlay:
+ * - No DCC inductor -> keep main regulator in LDO mode
+ * - Disable UART0 (P0.06/P0.08 are ADS1298 SPI) and DK LEDs/buttons
+ */
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+		/delete-property/ zephyr,uart-mcumgr;
+	};
+
+	aliases {
+		/delete-property/ led0;
+		/delete-property/ led1;
+		/delete-property/ led2;
+		/delete-property/ led3;
+		/delete-property/ pwm-led0;
+		/delete-property/ sw0;
+		/delete-property/ sw1;
+		/delete-property/ sw2;
+		/delete-property/ sw3;
+		/delete-property/ mcuboot-button0;
+		/delete-property/ mcuboot-led0;
+	};
+	/delete-node/ leds;
+	/delete-node/ pwmleds;
+	/delete-node/ buttons;
+};
+
+#ifdef NRF5X_REG_MODE_LDO
+&reg {
+	regulator-initial-mode = <NRF5X_REG_MODE_LDO>;
+};
+#endif
+
+&uart0 {
+	status = "disabled";
+};
