@@ -80,20 +80,6 @@ All four copper layers (`python3 tools/copper_layers.py`):
 
 ![four copper layers of the main board](docs/media/board_layers_r2.png)
 
-## Earlier renders
-
-Blender renders of the earlier housing (rev C, r2), from before the printed rev C2 case. The boards and flex
-are the same; the case, pods and strap look different now.
-
-| | |
-|---|---|
-| ![](docs/media/turntable_r2.gif) | ![](docs/media/hero_dark_r2.jpg) |
-| ![](docs/media/band_product_r2.jpg) | ![](docs/media/exploded_r2.jpg) |
-| ![](docs/media/xray_r2.jpg) | ![](docs/media/flex_detail_r2.jpg) |
-
-A 1080 × 1350 turntable video is in [docs/media/turntable_r2.mp4](docs/media/turntable_r2.mp4); the full set
-and how it is rendered are in [docs/renders.md](docs/renders.md).
-
 ## How it works
 
 ```
