@@ -101,22 +101,47 @@ def build_band(w, log=None, with_wrist=True):
             pts.append((c[0] + nn[0] * 0.05, c[1] + nn[1] * 0.05))
         flex.append(_ribbon(pts, P.SPINE_Y[0], P.SPINE_Y[1], P.FLEX_T, smooth=0))
 
-    # strap: the taut line of fit.py is its skin-side face; split it under the wrist
-    hull = [p for _, p in r['hull']]
+    # strap: the taut line of fit.py is its skin-side face; split it in the open gap between pods 1 and 8
+    hull_tagged = r['hull']
+    hull = [p for _, p in hull_tagged]
     hw = P.STRAP_W / 2
-    i_low = min(range(len(hull)), key=lambda i: hull[i][1])
+    # Find the open span between pod 1 (+X) and pod 8 (-X) where the real buckle sits (fallback: lowest point)
+    gap_idx = next((i for i in range(len(hull_tagged) - 1)
+                    if hull_tagged[i][0] == 1 and hull_tagged[i + 1][0] == 8), None)
+    if gap_idx is not None:
+        p0, p1 = hull[gap_idx], hull[gap_idx + 1]
+        pb = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]))
+        tx, tz = p1[0] - p0[0], p1[1] - p0[1]
+        tn = math.hypot(tx, tz) or 1.0
+        ux, uz = tx / tn, tz / tn          # tangent along the open span (from pod 1 toward pod 8)
+        ox, oz = -uz, ux                   # outward normal (away from wrist centre)
+        pts_pos = hull[:gap_idx + 1] + [pb]
+        pts_neg = ([pb] + hull[gap_idx + 1:])[::-1]
+    else:
+        i_low = min(range(len(hull)), key=lambda i: hull[i][1])
+        pb = hull[i_low]
+        ux, uz, ox, oz = -1.0, 0.0, 0.0, -1.0
+        pts_pos = hull[:i_low + 1]
+        pts_neg = hull[i_low:][::-1]
     strap, loops = [], []
-    for sx, pts in ((1, hull[:i_low + 1]), (-1, hull[i_low:][::-1])):
+    for sx, pts in ((1, pts_pos), (-1, pts_neg)):
         side = 1.0 if sx > 0 else -1.0
-        strap.append(_ribbon(pts, -hw, hw, P.STRAP_T, side=-side, smooth=1))
+        # Extrude outward (+side) so the strap sits inside each pod's clip-ear slot, never through the pod plate
+        strap.append(_ribbon(pts, -hw, hw, P.STRAP_T, side=side, smooth=0))
         xb, zb = P.XC + sx * (P.BODY_HX + P.PIN_DX), P.Z_BAR + z0
         g, t = 0.12, P.STRAP_T * 0.85
         ring = R.prism_xz([(xb + x, zb + z) for x, z in R.octagon(P.BAR_W / 2 + g + t, P.BAR_H / 2 + g + t, 0.9)], -hw, hw)
         ring = ring.cut(R.prism_xz([(xb + x, zb + z) for x, z in R.octagon(P.BAR_W / 2 + g, P.BAR_H / 2 + g, 0.45)], -hw - 1, hw + 1))
         loops.append(ring)
-    pb = hull[i_low]
-    buckle = R.box(pb[0] - 6.0, pb[0] + 6.0, -hw - 2.3, hw + 2.3, pb[1] - P.STRAP_T - 2.6, pb[1] - P.STRAP_T + 0.4)
-    buckle = R.fillet_edges(buckle, 1.2, lambda e: e.BoundBox.YLength > 2 * hw)
+    # Buckle aligned cleanly along the open strap span (open watch-buckle frame around outer/side edges + thin bar)
+    bl, bt_in, bt_out = 12.0, 0.3, P.STRAP_T + 2.0
+    b_outer = R.box(-bl / 2, bl / 2, -hw - 2.2, hw + 2.2, -bt_in, bt_out)
+    b_outer = R.fillet_edges(b_outer, 1.0, lambda e: e.BoundBox.YLength > 2 * hw)
+    b_slot = R.box(-bl / 2 - 1.0, bl / 2 + 1.0, -hw - 0.3, hw + 0.3, -bt_in - 1.0, P.STRAP_T + 0.35)
+    b_window = R.box(-bl / 2 + 2.4, bl / 2 - 2.4, -hw + 1.4, hw - 1.4, -bt_in - 1.0, bt_out + 1.0)
+    buckle = b_outer.cut(b_slot).cut(b_window)
+    b_ang = math.degrees(math.atan2(ox, oz))
+    buckle.Placement = FreeCAD.Placement(V(pb[0], 0, pb[1]), FreeCAD.Rotation(V(0, 1, 0), b_ang))
 
     pod_solids = Part.makeCompound(pods)
     clash_pp = sum(R.clash(pods[i], pods[j]) for i in range(len(pods)) for j in range(i + 1, len(pods)))
