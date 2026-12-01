@@ -10,7 +10,7 @@ stated" means the listing does not give that number in its text or photos.
 
 | Part | What was bought | Notes |
 |---|---|---|
-| Strap | Tech-Protect Nylon Classic, QuickFit 22: 22 mm, two-piece nylon with a buckle | Pop the two QuickFit clips off to expose the sewn loops; the printed bars go through them. Thickness taken as 1.85 mm. Fits wrists up to about 162 mm round; for a bigger wrist buy a longer 22 mm two-piece strap |
+| Strap | *Tech-Protect Nylon Classic for Garmin Fenix 5X / 5X Plus / 6X / 6X Pro / 7X / 8 / 8 Pro / 9 / 9 Pro (47 mm) — Black* (**QuickFit 22**, EAN `5906302387960`, ~EUR 14, [Plusmobi](https://plusmobi.net/tech-protect-louraki-nylon-classic-gia-garmin-fenix-5x-5x-plus-6x-6x-pro-7x-8-8-pro-9-9-pro-47-mm-mauro)) | **Any 22 mm two-piece watch strap** (~1.4–2.1 mm thick, with end loops that fit the `2.65 × 2.50 mm` printed lug bars) works with these 3D prints (pod channels clear `22.6 × 2.15 mm`). On this strap (`92 + 125 mm`, ~1.85 mm thick; note EAN `5906302387960` is 22 mm wide despite 5X/6X/7X in some shop titles), pop the two QuickFit clips off to expose the sewn loops. Fits wrists up to about 162 mm round; for a bigger wrist use a longer 22 mm two-piece strap. See the [assembly guide](assembly.md) for a photo |
 | Double-sided tape | Kafuty thermal tape, 8 mm x 25 m, double-sided, heat conductive (Amazon, about EUR 11) | Thin, not foam. 8 mm matches the pod pads. See the [assembly guide](assembly.md#tape-the-flex-on) |
 | Cell | Protected 302030 LiPo, about 20 x 32 x 3 mm, 4 mm at the protection board | |
 

@@ -28,7 +28,7 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
 | IMU | LSM6DSL accel + gyro, 208 Hz |
 | Power | Protected 302030 LiPo on two shelves over the board |
 | Module | Two printed parts (tub + slide-on lid), 31 × 36 mm, 44.4 mm across the lugs, 11.75 mm from the electrode pads to the top |
-| Strap | Tech-Protect Nylon Classic, QuickFit 22 (22 mm two-piece nylon, buckle; clips removed), two printed bars and six sliding pods |
+| Strap | Any 22 mm two-piece nylon buckle strap (built with Tech-Protect Nylon Classic, QuickFit 22, clips removed), two printed bars and six sliding pods |
 | Wear | Case on the underside of the wrist (palm side), hand end toward the hand. Wrists up to about 162 mm round with this strap; bigger wrists need a longer 22 mm two-piece strap |
 
 ## In action

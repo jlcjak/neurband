@@ -17,8 +17,16 @@ under the lid edge. The other end is the elbow end; the LED slit is there.
 | Pods | Six |
 | Bonding tray | One, reusable |
 | Protected 302030 cell, leads soldered to J2 | One |
-| Strap: Tech-Protect Nylon Classic, QuickFit 22 (22 mm two-piece nylon, buckle) | One, in two halves, with its QuickFit clips popped off so the sewn end loops are free. With this strap the band fits wrists up to about **162 mm** round; a bigger wrist needs a longer 22 mm two-piece strap |
+| Strap: 22 mm two-piece nylon buckle strap (built with Tech-Protect Nylon Classic, QuickFit 22) | One, in two halves (see below). Any 22 mm strap of about `1.4–2.1 mm` thickness works with these 3D prints; with the `92 + 125 mm` Tech-Protect strap the band fits wrists up to about **162 mm** round — bigger wrists just need a longer 22 mm two-piece strap |
 | Thin double-sided tape, 8 mm wide (see below) | About 250 mm. Not foam tape: the flex tail has no length to spare for it |
+
+**The strap used on the built band** is the *Tech-Protect Nylon Classic for Garmin Fenix 5X / 5X Plus / 6X / 6X Pro / 7X / 8 / 8 Pro / 9 / 9 Pro (47 mm) — Black* (**QuickFit 22**, EAN `5906302387960`, about EUR 14; bought from [Plusmobi](https://plusmobi.net/tech-protect-louraki-nylon-classic-gia-garmin-fenix-5x-5x-plus-6x-6x-pro-7x-8-8-pro-9-9-pro-47-mm-mauro)). You do **not** need this exact model — **basically any 22 mm wide two-piece watch strap** (about `1.4–2.1 mm` thick) will work with these 3D prints, as long as its end loops pass the `2.65 × 2.50 mm` printed lug bars (the pod clip channels clear `22.6 × 2.15 mm`).
+
+- **Note on the listing title:** Some shops list Fenix 5X/6X/7X alongside `(47 mm)`, which can look like a 26 mm strap; EAN `5906302387960` is **22 mm wide**, **~1.85 mm thick**, and **217 mm total** (`92 mm` buckle half + `125 mm` hole half).
+- **QuickFit clips:** This strap ships with QuickFit 22 adapter clips clamped onto its sewn end loops (top of both halves below). Pop/remove both clips off the loops so the bare fabric loops are exposed — the printed lug bars pass straight through them, with no metal watch spring bars needed.
+- **Wrist size:** With this `92 + 125 mm` strap the band fits wrists up to about **162 mm** round; for a larger wrist just pick a longer **22 mm** two-piece strap.
+
+![the 22 mm Tech-Protect Nylon Classic QuickFit strap used on the built band](img/strap_tech_protect_nylon_22mm.png)
 
 **The tape used on the built band** is a thin double-sided thermal tape sold for LED strips: *Kafuty
 thermal tape, 8 mm x 25 m, double-sided, heat conductive* (Amazon, about EUR 11). Any thin, non-foam
