@@ -11,6 +11,8 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
 [Housing notes](mech/rev_c2/README.md) · [Parts to buy](docs/build/sourcing.md) · [Firmware](docs/firmware_c.md) ·
 **[How to train and use](docs/typing_ml.md)**
 
+<a href="https://www.nextpcb.com/">Sponsored by <img src="docs/media/nextpcb.png" width="180" align="absmiddle" alt="NextPCB"></a>
+
 | | |
 |---|---|
 | ![neurband rev C2 worn on the wrist](docs/media/real_wrist.jpg) | ![inside of the rev C2 band showing 24 dry gold electrodes on polyimide flex](docs/media/real_inside.jpg) |
