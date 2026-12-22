@@ -11,7 +11,7 @@ printed spring fins. **[Assembly guide](docs/build/assembly.md)** · **[Print fi
 [Housing notes](mech/rev_c2/README.md) · [Parts to buy](docs/build/sourcing.md) · [Firmware](docs/firmware_c.md) ·
 **[How to train and use](docs/typing_ml.md)**
 
-<a href="https://www.nextpcb.com/">Sponsored by <img src="docs/media/nextpcb.png" width="180" align="absmiddle" alt="NextPCB"></a>
+<a href="https://www.nextpcb.com/">Sponsored by <img src="docs/media/nextpcb.png" width="112" align="absmiddle" alt="NextPCB"></a>
 
 | | |
 |---|---|
