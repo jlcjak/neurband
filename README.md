@@ -118,6 +118,8 @@ The reasoning, decision by decision, is in [docs/rev_c/README.md](docs/rev_c/REA
 
 ## Repository
 
+ECAD Forge · [Rev C main board layout](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fjlcjak%2Fneurband%2Fblob%2Fmain%2Fboards%2Fneurband_c%2Fneurband_c.kicad_pro&view=pcb) · [Rev C schematic](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fjlcjak%2Fneurband%2Fblob%2Fmain%2Fboards%2Fneurband_c%2Fneurband_c.kicad_pro&view=schematic) · [Rev C electrode flex](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fjlcjak%2Fneurband%2Fblob%2Fmain%2Fboards%2Fneurband_c_flex%2Fneurband_c_flex.kicad_pro&view=pcb)
+
 | Path | What |
 |---|---|
 | `boards/neurband_c/` | main board: schematic generator (`gen_c_sch.py`), KiCad project, layout scripts |
